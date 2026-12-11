@@ -1,0 +1,55 @@
+# Milestone Center on Dokploy, behind the Stelic Hub gate (the same shape as the Hub's own dashboard compose files).
+#   hub-gate        the only public service: checks the Hub's signed pass, then proxies to milestones-web with X-Hub-* headers.
+#                   Dokploy routes the domain (milestones.d.stelic.io) to hub-gate, port 8080. No Traefik labels here.
+#   milestones-web  this app, on a private network only: no published port, so nothing reaches it except through the gate.
+# Never name a service `app`: the Hub uses that name on Dokploy's shared network.
+# Dokploy fills ${NAME} from the app's Environment. HUB_PASS_SECRET goes to the gate only; milestones-web never sees it.
+# Before the first start with HUB_GATE=1, run sql/2026-12-hub.sql on the database.
+services:
+  hub-gate:
+    image: ${HUB_GATE_IMAGE:-ghcr.io/stelic-git/hub-gate:1.0.0}
+    restart: unless-stopped
+    environment:
+      HUB_URL: ${HUB_URL:-https://ops.stelic.io}
+      DASHBOARD_SLUG: milestones
+      HUB_PASS_SECRET: ${HUB_PASS_SECRET}
+      UPSTREAM: http://milestones-web:5180
+    expose:
+      - "8080"
+    depends_on:
+      - milestones-web
+    networks:
+      - dokploy-network
+      - milestones-private
+  milestones-web:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      # On by default. The last-resort undo is HUB_GATE=0 in Dokploy (back to its own accounts); emptying it does not work.
+      HUB_GATE: ${HUB_GATE:-1}
+      PORT: "5180"
+      HOST: 0.0.0.0
+      # Database: either DATABASE_URL (a Postgres password role) ...
+      DATABASE_URL: ${DATABASE_URL:-}
+      # ... or the Databricks service principal (leave DATABASE_URL empty)
+      DATABRICKS_HOST: ${DATABRICKS_HOST:-}
+      DATABRICKS_CLIENT_ID: ${DATABRICKS_CLIENT_ID:-}
+      DATABRICKS_CLIENT_SECRET: ${DATABRICKS_CLIENT_SECRET:-}
+      LAKEBASE_ENDPOINT: ${LAKEBASE_ENDPOINT:-}
+      PGHOST: ${PGHOST:-}
+      PGPORT: ${PGPORT:-}
+      PGDATABASE: ${PGDATABASE:-}
+      PGUSER: ${PGUSER:-}
+      # Optional
+      PGSSL: ${PGSSL:-}
+      PG_SCHEMA: ${PG_SCHEMA:-milestone_center}
+      PG_POOL_MAX: ${PG_POOL_MAX:-}
+      ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}
+      # Not set here: VERCEL and DATABRICKS_APP_PORT, which only those platforms set.
+    networks:
+      - milestones-private
+networks:
+  dokploy-network:
+    external: true
+  milestones-private: {}

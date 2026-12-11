@@ -1,0 +1,15 @@
+# Never in the image: dependencies (installed fresh), git, local settings and secrets, exports and test output.
+node_modules
+.git
+.gitignore
+.env*
+emails.csv
+*.csv
+*.log
+coverage
+test-results
+.vercel
+api/a
+Dockerfile
+docker-compose*.yml
+.dockerignore

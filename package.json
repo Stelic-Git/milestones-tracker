@@ -1,0 +1,15 @@
+{
+  "name": "stelic-milestone-center",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stelic Milestone Center: P6 milestone extraction, selection and tracking. Frontend + API; data in Databricks Lakebase.",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}
