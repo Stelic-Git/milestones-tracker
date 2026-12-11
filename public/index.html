@@ -541,6 +541,7 @@ class ApiStore{
   changePassword(current,next){ return this.call("POST","/api/auth/password",{current,next}); }
   members(pid){ return this.call("GET",`/api/projects/${encodeURIComponent(pid)}/members`); }
   setMember(pid,uid,role){ return this.call("PUT",`/api/projects/${encodeURIComponent(pid)}/members/${uid}`,{role}); }
+  addMemberByEmail(pid,email,role){ return this.call("POST",`/api/projects/${encodeURIComponent(pid)}/members`,{email,role}); }
   removeMember(pid,uid){ return this.call("DELETE",`/api/projects/${encodeURIComponent(pid)}/members/${uid}`); }
   activity(pid){ return this.call("GET",`/api/projects/${encodeURIComponent(pid)}/activity`); }
   searchUsers(q){ return this.call("GET","/api/users?q="+encodeURIComponent(q||"")); }
@@ -793,7 +794,7 @@ function wireLogin(){
 /* ================= Teams, administration and passwords ================= */
 const ROLE_LABEL={owner:"Owner",editor:"Editor",viewer:"Viewer",admin:"Admin"};
 const ROLE_HELP={owner:"Can change everything, manage the team and delete the project",editor:"Can upload schedules, change selections and the baseline",viewer:"Can look at everything but not change it"};
-const ACTION_LABEL={project_created:"created the project",configuration_saved:"saved the milestone configuration",baseline_changed:"changed the approved baseline",schedule_uploaded:"uploaded a schedule",schedule_replaced:"replaced a schedule update",schedule_deleted:"deleted a schedule update",member_added:"added a team member",member_role_changed:"changed a team member's role",member_removed:"removed a team member",member_left:"left the project",project_deleted:"deleted the project",zoho_key_changed:"changed the Zoho project code"};
+const ACTION_LABEL={project_created:"created the project",configuration_saved:"saved the milestone configuration",baseline_changed:"changed the approved baseline",schedule_uploaded:"uploaded a schedule",schedule_replaced:"replaced a schedule update",schedule_deleted:"deleted a schedule update",member_added:"added a team member",account_added_by_email:"added a new person by email",member_role_changed:"changed a team member's role",member_removed:"removed a team member",member_left:"left the project",project_deleted:"deleted the project",zoho_key_changed:"changed the Zoho project code"};
 function fmtWhen(iso){ const d=new Date(iso); return isNaN(d)?"":`${fmtD(d.toISOString().slice(0,10))} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 async function renderTeam(p){
   const tok=S.teamTok=(S.teamTok||0)+1; const canManage=["owner","admin"].includes(S.role);
@@ -803,7 +804,7 @@ async function renderTeam(p){
   const owners=members.filter(m=>m.role==="owner").length;
   box.innerHTML=`<div class="teamgrid"><div class="card" style="padding:0">
       <div class="section-title" style="padding:14px 16px 0"><div><h2>Team (${members.length})</h2><div class="hint">${canManage?"Add colleagues and choose what they can do.":"Only project owners can change the team."}</div></div></div>
-      ${canManage?`<div class="addmem"><div style="position:relative;flex:1"><input id="memQ" placeholder="Add a person: search name, username or email" autocomplete="off"><div class="tpanel" id="memRes" hidden style="width:100%"></div></div>
+      ${canManage?`<div class="addmem"><div style="position:relative;flex:1"><input id="memQ" placeholder="${S.user.hubMode?"Add a person: search a name, or type their work email":"Add a person: search name, username or email"}" autocomplete="off"><div class="tpanel" id="memRes" hidden style="width:100%"></div></div>
         <select id="memRole"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>`:""}
       <table class="grid" style="border:0;border-radius:0"><thead><tr><th>Person</th><th>Role</th><th>Added</th><th></th></tr></thead><tbody>
       ${members.map(m=>{ const self=m.id===S.user.id; const lastOwner=m.role==="owner"&&owners<=1;
@@ -820,10 +821,14 @@ async function renderTeam(p){
     const search=async()=>{ const v=qi.value.trim(); if(!v){ res.hidden=true; return; }
       let list=[]; try{ list=await S.store.searchUsers(v); }catch(e){}
       const have=new Set(members.map(m=>m.id)); list=list.filter(u=>!have.has(u.id));
-      res.innerHTML=list.length?list.map(u=>`<div class="titem" data-madd="${esc(u.id)}"><b>${esc(u.name)}</b><span class="hint">@${esc(u.username)} · ${esc(u.email||"")}</span></div>`).join(""):`<div class="hint" style="padding:8px 10px">${S.user.hubMode?"No one matches. People appear here after they first open Milestone Center from the Stelic Hub.":"No approved user matches. New people must request access and be approved first."}</div>`;
+      const em=v.toLowerCase(), byEmail=S.user.hubMode&&/^[^@\s:]+@[^@\s]+\.[^@\s]+$/.test(em)&&!list.some(u=>(u.email||"").toLowerCase()===em)&&!members.some(m=>(m.email||"").toLowerCase()===em);
+      const addEmail=byEmail?`<div class="titem" data-memail="${esc(em)}"><b>Add ${esc(em)}</b><span class="hint">They will see this project the first time they open Milestone Center from the Stelic Hub.</span></div>`:"";
+      res.innerHTML=list.length||addEmail?list.map(u=>`<div class="titem" data-madd="${esc(u.id)}"><b>${esc(u.name)}</b><span class="hint">@${esc(u.username)} · ${esc(u.email||"")}</span></div>`).join("")+addEmail:`<div class="hint" style="padding:8px 10px">${S.user.hubMode?"No one matches. Type their full work email to add them before their first visit.":"No approved user matches. New people must request access and be approved first."}</div>`;
       res.hidden=false; };
     qi.oninput=()=>{ clearTimeout(t); t=setTimeout(search,200); };
-    res.onclick=async e=>{ const it=e.target.closest("[data-madd]"); if(!it) return;
+    res.onclick=async e=>{ const ie=e.target.closest("[data-memail]");
+      if(ie){ try{ await S.store.addMemberByEmail(p.id,ie.dataset.memail,$("#memRole").value); toast("Added to the project."); S.store.pollP(); renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); } return; }
+      const it=e.target.closest("[data-madd]"); if(!it) return;
       try{ await S.store.setMember(p.id,it.dataset.madd,$("#memRole").value); toast("Added to the project."); S.store.pollP(); renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); } };
   }
   box.querySelectorAll("[data-mrole]").forEach(sel=>sel.onchange=async()=>{ try{ await S.store.setMember(p.id,sel.dataset.mrole,sel.value); toast("Role updated."); renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); renderTeam(p); } });
