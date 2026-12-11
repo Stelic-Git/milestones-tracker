@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stelic Milestone Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#0f2747; --navy-2:#1d3d66; --accent:#1f6fd1; --accent-soft:#e8f0fb;
+  --ink:#0b0b0b; --ink-2:#4a4a46; --ink-3:#7a7a73;
+  --surface:#fcfcfb; --page:#f3f3f0; --line:#e1e0d9; --line-2:#c3c2b7;
+  --good:#0ca30c; --good-text:#006300; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --radius:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:13.5px;color:var(--ink);background:#f3f3f3;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+header.top{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+.brand b{font-size:16px;letter-spacing:.02em}
+.brand span{font-size:12px;opacity:.75}
+.top select{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:7px 10px;min-width:220px}
+.btn{border:1px solid var(--line-2);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#f6f6f3}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#285f9a}
+.btn.primary[disabled]{background:#9db7d6;border-color:#9db7d6;cursor:default}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent);padding:5px 8px}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{color:var(--critical)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.top .btn{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.top .btn.primary{background:#fff;color:var(--navy);border-color:#fff}
+.store-pill{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+nav.tabs{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs a{padding:12px 14px;text-decoration:none;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent}
+nav.tabs a.on{color:var(--navy);border-bottom-color:var(--accent)}
+nav.tabs a .count{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--critical);color:#fff;font-size:11px;text-align:center}
+/* ---- app shell (sidebar layout) ---- */
+.shell{display:flex;min-height:100vh}
+.side{width:240px;flex:none;background:#f6f6f6;border-right:1px solid #e4e4e4;display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.logo .mark{width:32px;height:32px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.logo b{display:block;font-size:14px;line-height:1.2}
+.logo span{display:block;font-size:12px;color:var(--ink-3)}
+.side-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e1e1;border-radius:8px;padding:6px 10px;margin-bottom:14px}
+.side-search input{border:0;outline:0;flex:1;min-width:0;background:transparent;font-size:13px}
+.side-search kbd{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#f0f0f0;border-radius:4px;padding:1px 5px;color:var(--ink-3)}
+.navlink{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;margin-bottom:2px;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left}
+.navlink:hover{background:#ececec}
+.navlink.on{background:#fff;border-color:#e1e1e1;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.navlink.on svg{color:var(--accent)}
+.side-sub{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:14px 10px 6px}
+.side-proj{display:block;padding:5px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.side-proj:hover{background:#ececec}
+.side-proj.on{color:var(--ink);font-weight:600}
+.side-foot{margin-top:auto;border-top:1px solid #e4e4e4;padding-top:10px}
+.me{display:flex;align-items:center;gap:10px;padding:6px 8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex:none}
+.me .who{flex:1;min-width:0}
+.me .who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .who span{display:block;font-size:11.5px;color:var(--ink-3)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.pagehead{background:#fff;border-bottom:1px solid #e6e6e6;padding:14px 32px;min-height:72px;display:flex;align-items:center;gap:12px}
+.pagehead h1{font-size:22px;margin:0;font-weight:600;letter-spacing:-.01em}
+.pagehead .crumb{font-size:12px;color:var(--ink-3);margin-bottom:2px}
+.pagehead .crumb a{color:var(--ink-3);text-decoration:none;cursor:pointer}
+.pagehead .crumb a:hover{color:var(--ink)}
+.pagehead .grow{flex:1;min-width:0}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px}
+.btn.navy:hover{background:var(--navy-2)}
+.btn.plain{border-color:transparent;background:transparent;display:inline-flex;align-items:center;gap:6px}
+.btn.plain:hover{background:#f0f0f0}
+.pills{display:inline-flex;background:#ebebeb;border-radius:10px;padding:3px;gap:2px;margin-bottom:16px}
+.pills a{padding:6px 14px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:13px}
+.pills a.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pills a .count{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--critical);color:#fff;font-size:11px;text-align:center}
+.wrap{padding:24px 32px 48px;max-width:1400px;width:100%;margin:0 auto}
+.hero{background:#fff;border:1px solid #e6e6e6;border-radius:14px;padding:32px;max-width:1024px;margin:0 auto}
+.hero h2{margin:0 0 6px;font-size:22px;font-weight:600}
+.hero p.lead{color:var(--ink-2);font-size:15px;max-width:660px;margin:0 0 24px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.step{background:#f5f5f5;border-radius:12px;padding:16px}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+.step b{display:block;margin:12px 0 4px}
+.step span{font-size:12.5px;color:var(--ink-2)}
+.plist{max-width:1024px;margin:0 auto}
+.plist h3{font-size:15px;margin:0 0 12px;font-weight:600}
+.pcard{background:#fff;border:1px solid #e6e6e6;border-radius:12px;overflow:hidden}
+.prow{display:grid;grid-template-columns:28px minmax(200px,2fr) 1fr 1fr 1.3fr 1fr 20px;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid #efefef;cursor:pointer}
+.prow:first-child{border-top:0}
+.prow:hover{background:#fafafa}
+.prow .nm b{display:block;font-size:14px}
+.prow .nm span,.prow .meta span{display:block;font-size:12px;color:var(--ink-3)}
+.prow .meta b{font-size:13px;font-weight:600}
+/* ---- login ---- */
+.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f3f3;padding:24px}
+.login{background:#fff;border:1px solid #e6e6e6;border-radius:16px;padding:36px 36px 28px;width:100%;max-width:400px;box-shadow:0 8px 30px rgba(15,39,71,.06)}
+.login .logo{padding:0 0 22px}
+.login h2{margin:0 0 4px;font-size:21px;font-weight:600}
+.login p.sub{margin:0 0 22px;color:var(--ink-2)}
+.login label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.login input{width:100%;padding:10px 12px;border:1px solid #d6d6d6;border-radius:8px;margin-bottom:14px;background:#fff}
+.login input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.login .btn.navy{width:100%;justify-content:center;padding:10px;font-size:14px;margin-top:4px}
+.login .alt{text-align:center;margin-top:16px;font-size:13px;color:var(--ink-2)}
+.login .alt a{color:var(--accent);cursor:pointer;font-weight:500}
+.login .fine{font-size:11.5px;color:var(--ink-3);margin-top:18px;text-align:center}
+main{display:block}
+.summary{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600}
+.stat .val{font-size:22px;font-weight:600;margin-top:2px}
+.stat .sub{font-size:12px;color:var(--ink-3)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input[type=search]{flex:1 1 200px;min-width:170px;padding:7px 10px;border:1px solid var(--line-2);border-radius:6px;background:#fff}
+.toolbar select{padding:7px 8px;border:1px solid var(--line-2);border-radius:6px;background:#fff;max-width:240px}
+.toolbar .sep{flex:1}
+.dirty{font-size:12.5px;color:#8a5a00;background:#fff4dc;border:1px solid #f3d38a;border-radius:6px;padding:5px 9px}
+.saved-note{font-size:12.5px;color:var(--good-text)}
+table.grid{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.grid th{z-index:2}
+.grid thead th:first-child{border-top-left-radius:var(--radius)}
+.grid thead th:last-child{border-top-right-radius:var(--radius)}
+.grid th{position:sticky;top:0;background:#f0efea;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
+.grid th.sortable{cursor:pointer}
+.grid th.sortable:hover{color:var(--ink)}
+.grid td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.grid tr:last-child td{border-bottom:0}
+.grid tbody tr:hover td{background:#f7f7f4}
+.grid tr.sel td{background:#f2f7fd}
+.grid tr.sel:hover td{background:#e9f1fb}
+.grid td.num,.grid th.num{text-align:right;font-variant-numeric:tabular-nums}
+.grid td.num,.grid td.mono{white-space:nowrap}
+.grid td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.grid input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--accent)}
+.tablewrap{max-height:calc(100vh - 330px);min-height:240px;overflow:auto;border-radius:var(--radius)}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1px;letter-spacing:.02em}
+.badge.new{background:#e3effa;color:#1f5591}
+.badge.flag{background:#fde8e8;color:#9b1c1c}
+.badge.ack{background:#eeeeea;color:var(--ink-2)}
+.badge.type-s{background:#eef6ee;color:#245c24}
+.badge.type-f{background:#f1edf8;color:#4b3585}
+.trow td{background:#f1f0eb;border-bottom:1px solid #e4e3dc;font-size:13px}
+.trow.d0 td{background:#e6ecf5}
+.trow.d1 td{background:#eef1f6}
+.grid tbody tr.trow:hover td{background:#e2e8f2}
+.tog{border:0;background:none;cursor:pointer;width:20px;height:20px;padding:0;margin-right:4px;vertical-align:-4px;border-radius:4px}
+.tog:hover{background:rgba(0,0,0,.07)}
+.wcode{margin-left:8px;font-size:11.5px;color:var(--ink-3);font-family:ui-monospace,Menlo,Consolas,monospace}
+.tcount{font-size:12px;color:var(--ink-2);text-align:right;padding-right:16px!important}
+.editbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f0fb;border:1px solid #bcd3f2;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:12px;color:#1d3d66}
+.cfgbox{background:#eef5ee;border:1px solid #cfe3cf;border-radius:6px;padding:8px 10px;font-size:12.5px;margin-bottom:12px}
+.minis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mini{border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface)}
+.mini .v{font-size:20px;font-weight:600}
+.mini .l{font-size:11px;color:var(--ink-3)}
+.badge.type-a{background:#fdf1e7;color:#8a4210}
+select.basis{margin-left:6px;padding:2px 4px;font-size:12px;border:1px solid var(--line-2);border-radius:4px;background:#fff}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;padding:0 6px;user-select:none;white-space:nowrap}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{width:34px;height:20px;border-radius:10px;background:#c3c2b7;position:relative;transition:background .15s;flex:none}
+.switch .track::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{left:16px}
+.switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.badge.act{background:#eeeeea;color:var(--ink-2);margin-left:4px}
+.wbs{color:var(--ink-2);font-size:12.5px}
+.muted{color:var(--ink-3)}
+.flags{border:1px solid #f1c2c2;background:#fff8f8;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.flags h3{margin:0 0 4px;font-size:14px;color:#8b1a1a}
+.flags p{margin:0 0 10px;color:var(--ink-2);font-size:12.5px}
+.flag-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #f4d6d6;flex-wrap:wrap}
+.flag-row .what{flex:1 1 380px}
+.flag-row .what b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.empty{text-align:center;padding:56px 24px}
+.empty h2{margin:0 0 6px;font-size:20px}
+.empty p{color:var(--ink-2);max-width:620px;margin:0 auto 18px}
+.dropzone{border:2px dashed var(--line-2);border-radius:var(--radius);padding:28px;background:#fff;max-width:620px;margin:0 auto 14px;cursor:pointer}
+.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.hint{font-size:12px;color:var(--ink-3)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,18,34,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:17px}
+.modal .field{margin-bottom:12px}
+.modal label.l{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.modal input[type=text],.modal input[type=date],.modal select{width:100%;padding:7px 9px;border:1px solid var(--line-2);border-radius:6px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px;margin-bottom:12px}
+.kv div:nth-child(odd){color:var(--ink-3)}
+.warn{background:#fff4dc;border:1px solid #f3d38a;border-radius:6px;padding:8px 10px;font-size:12.5px;margin-bottom:12px}
+.err{background:#fde8e8;border:1px solid #f1c2c2;border-radius:6px;padding:8px 10px;font-size:12.5px;margin-bottom:12px;color:#8b1a1a}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.banner{background:#fff4dc;border-bottom:1px solid #f3d38a;padding:7px 24px;font-size:12.5px;color:#6b4700}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.status svg{flex:none}
+.seg{display:inline-flex;background:#ebebeb;border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:6px;font-weight:500;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.gsel{padding:4px 6px;border:1px solid var(--line-2);border-radius:6px;background:#fff;font-size:12.5px;color:var(--ink)}
+.g-scroll{max-height:640px;overflow:auto}
+.g-head{position:sticky;top:0;z-index:3;display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.g-body{display:flex}
+.g-left{width:var(--lw);flex:none;border-right:1px solid var(--line);background:#fff;position:sticky;left:0;z-index:2}
+.g-lhead{display:flex;align-items:flex-end;height:44px}
+.g-lh{white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);font-weight:600;padding:0 10px 8px;flex:none;box-sizing:border-box}
+.g-lh.num,.g-c.num{text-align:right}
+.g-right{flex:1;min-width:0}
+.g-row{display:flex;align-items:center;border-bottom:1px solid #efeeea;box-sizing:border-box;font-size:12.5px}
+.g-row.hov{background:rgba(31,111,209,.07)}
+.g-c{padding:0 10px;flex:none;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-c.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.g-c sup{font-size:9px;margin-left:2px;color:var(--ink-3)}
+.g-name{color:var(--ink)}
+.g-grp{background:#efeeea;gap:8px;padding:0 10px;font-size:12.5px;border-bottom:1px solid #e4e3dd}
+.g-grp .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-cnt{margin-left:auto;font-size:11px;background:#fff;border-radius:9px;padding:0 7px;color:var(--ink-2)}
+.drow{cursor:pointer}
+.drow .car{width:28px;padding-right:0!important}
+.drow .car svg{transition:transform .15s}
+.drow.open .car svg{transform:rotate(90deg)}
+.drow.open td{background:#f4f1ee}
+.xrow>td{background:#eef7fc!important;padding:6px 18px 4px!important}
+.xchart{position:sticky;left:18px;width:max-content}
+.xhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);padding:6px 0 4px}
+.xhead b{color:var(--ink)}
+.xhead span{display:inline-flex;align-items:center;gap:6px}
+.xhead i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.subid{display:block;font-size:11.5px;margin-top:1px}
+#main.ro [data-base],#main.ro [data-unbase],#main.ro [data-del],#main.ro #delProj,#main.ro #editSel,#main.ro [data-accept],#main.ro [data-keep],#main.ro [data-untrack],#main.ro .section-title .btn.primary,#main.ro #drop{display:none!important}
+.role{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eceae3;color:var(--ink-2);white-space:nowrap}
+.role-owner{background:#e3effa;color:#1f5591}.role-editor{background:#eef6ee;color:#245c24}.role-viewer{background:#eeeeea;color:#4a4a46}.role-admin{background:#f1edf8;color:#4b3585}
+.navlink[hidden],.navcount[hidden]{display:none!important}
+.navcount{margin-left:auto;min-width:18px;padding:0 6px;border-radius:9px;background:var(--critical);color:#fff;font-size:11px;text-align:center}
+.teamgrid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.addmem{display:flex;gap:8px;padding:12px 16px}
+.addmem input,.addmem select{padding:7px 9px;border:1px solid var(--line-2);border-radius:6px;background:#fff;width:100%}
+.addmem select{width:auto}
+.actlog{max-height:560px;overflow:auto;padding:6px 8px}
+.actrow{display:flex;gap:10px;padding:8px;border-bottom:1px solid #f0efea;font-size:12.5px}
+.ustat{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.ust-pending{background:#fff4dc;color:#8a5a00}.ust-active{background:#eef6ee;color:#245c24}.ust-rejected{background:#fde8e8;color:#9b1c1c}.ust-disabled{background:#eeeeea;color:#4a4a46}
+.temppw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;background:#f6f6f3;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:10px 0;user-select:all}
+@media (max-width:1000px){.teamgrid{grid-template-columns:1fr}}
+.tpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#fbfbfa}
+.tchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:12px;max-width:320px}
+.tchip i{width:10px;height:10px;border-radius:50%;flex:none}
+.tchip b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;font-size:11.5px}
+.tchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.tchip button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;color:var(--ink-3);padding:0 6px;border-radius:50%}
+.tchip button:hover{background:#eee;color:var(--ink)}
+.tadd{position:relative}
+.tpanel{position:absolute;top:100%;left:0;margin-top:6px;width:380px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:20}
+.tpanel input{width:calc(100% - 16px);margin:8px;padding:6px 8px;border:1px solid var(--line-2);border-radius:6px}
+.tlist{max-height:280px;overflow:auto;border-top:1px solid var(--line)}
+.titem{display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:12.5px;cursor:pointer}
+.titem:hover{background:#f6f6f3}
+.titem .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;flex:none}
+.titem span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tip .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.bulk td{vertical-align:middle}
+.bulk input[type=date]{padding:4px 6px;border:1px solid var(--line-2);border-radius:5px;font-size:12.5px}
+.prog{height:6px;background:#eceae3;border-radius:3px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.chart-card{padding:14px 16px 8px;margin-bottom:16px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.chart-head h3{margin:0;font-size:14px}
+.chart-head .sub{font-size:12px;color:var(--ink-3)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12);border-radius:8px;padding:9px 11px;font-size:12.5px;z-index:40;display:none;min-width:220px}
+#tip .t{font-weight:600;margin-bottom:4px}
+#tip .r{display:flex;justify-content:space-between;gap:14px}
+#tip .r span:first-child{color:var(--ink-3)}
+.pos{color:var(--critical);font-weight:500}
+.neg{color:var(--good-text);font-weight:500}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;gap:10px;flex-wrap:wrap}
+.section-title h2{font-size:15px;margin:0}
+.note{font-size:12.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-top:14px}
+.note b{color:var(--ink)}
+.radio-list label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;cursor:pointer}
+@media (max-width:1000px){.summary{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:1fr}.prow{grid-template-columns:28px 1fr 20px}.prow .meta{display:none}}
+@media (max-width:760px){.side{display:none}.pagehead,.wrap{padding-left:16px;padding-right:16px}}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login-bg"><p class="muted">Loading</p></div></div>
+<input type="file" id="fileIn" accept=".xer,.csv,.xlsx,.xls" multiple hidden>
+<div id="tip"></div>
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* ================= Utilities ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function toUTC(d){ if(!d) return NaN; const [y,m,dd]=d.split("-").map(Number); return Date.UTC(y,m-1,dd); }
+function days(a,b){ if(!a||!b) return null; return Math.round((toUTC(b)-toUTC(a))/86400000); }
+function fmtD(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${dd}-${MON[+m-1]}-${y.slice(2)}`; }
+function todayISO(){ const t=new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; }
+function normName(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+function safeId(s){ return String(s||"project").replace(/[^A-Za-z0-9_\-.~]+/g,"-").replace(/^[.\-]+|[.\-]+$/g,"").slice(0,80) || "project"; }
+function rid(){ return Math.random().toString(36).slice(2,8); }
+function sgn(n){ return n==null ? "" : (n>0?"+":"")+n; }
+let toastT;
+function toast(msg, ms=4200){ let el=$("#toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; document.body.appendChild(el);} el.textContent=msg; el.style.display="block"; clearTimeout(toastT); toastT=setTimeout(()=>el.style.display="none", ms); }
+
+/* Parse many date formats to ISO yyyy-mm-dd. Returns {d, actual} */
+function parseDateCell(v){
+  if(v==null||v==="") return {d:null,actual:false};
+  if(v instanceof Date && !isNaN(v)) return {d:`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,"0")}-${String(v.getDate()).padStart(2,"0")}`,actual:false};
+  if(typeof v==="number" && v>20000 && v<80000){ const ms=Math.round((v-25569)*86400000); const t=new Date(ms); return {d:t.toISOString().slice(0,10),actual:false}; }
+  let s=String(v).trim(); let actual=false;
+  if(/\s*(A|\*)$/.test(s)){ actual=true; s=s.replace(/\s*(A|\*)$/,""); }
+  s=s.replace(/\s+\d{1,2}:\d{2}(:\d{2})?(\s*[AP]M)?$/i,"").trim();
+  let m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return {d:`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`,actual};
+  if((m=s.match(/^(\d{1,2})[-\s\/]([A-Za-z]{3})[A-Za-z]*[-\s\/,]+(\d{2,4})$/))){ const mi=MON.findIndex(x=>x.toLowerCase()===m[2].toLowerCase()); if(mi>=0){ let y=+m[3]; if(y<100) y+=2000; return {d:`${y}-${String(mi+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`,actual}; } }
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))){ let y=+m[3]; if(y<100) y+=2000; return {d:`${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`,actual}; }
+  const t=Date.parse(s); if(!isNaN(t)){ const x=new Date(t); return {d:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`,actual}; }
+  return {d:null,actual};
+}
+
+/* ================= Schedule parsers ================= */
+function decodeText(buf){
+  try { return new TextDecoder("utf-8",{fatal:true}).decode(buf); }
+  catch(e){ return new TextDecoder("windows-1252").decode(buf); }
+}
+const MS_WBS=/milestone/i;
+function parseXER(text){
+  const tables={}; let cur=null, fields=null;
+  for(const line of text.split(/\r?\n/)){
+    if(!line) continue;
+    const p=line.split("\t");
+    if(p[0]==="%T"){ cur=p[1]; tables[cur]=[]; fields=null; }
+    else if(p[0]==="%F"){ fields=p.slice(1); }
+    else if(p[0]==="%R" && cur && fields){ const o={}; for(let i=0;i<fields.length;i++) o[fields[i]]=p[i+1]??""; tables[cur].push(o); }
+  }
+  if(!tables.TASK || !tables.PROJECT) throw new Error("This file does not look like a P6 XER export (no PROJECT or TASK table found).");
+  const wbs={}; (tables.PROJWBS||[]).forEach(w=>wbs[w.wbs_id]=w);
+  const dayHr={}; (tables.CALENDAR||[]).forEach(cl=>{ const h=parseFloat(cl.day_hr_cnt); if(h>0) dayHr[cl.clndr_id]=h; });
+  const tfOf=t=>{ if(t.total_float_hr_cnt==null||t.total_float_hr_cnt==="") return null; const h=parseFloat(t.total_float_hr_cnt); if(isNaN(h)) return null; return Math.round(h/(dayHr[t.clndr_id]||8)); };
+  const wcache={};
+  function wbsPath(id){
+    if(wcache[id]) return wcache[id];
+    const parts=[], names=[], seqs=[]; let n=wbs[id], guard=0, name=n?n.wbs_name:"", ms=false;
+    while(n && guard++<50){ if(n.proj_node_flag!=="Y"){ parts.unshift(n.wbs_short_name); names.unshift(n.wbs_name); seqs.unshift(String(n.seq_num||0).padStart(7,"0")); if(MS_WBS.test(n.wbs_name||"")) ms=true; } n=wbs[n.parent_wbs_id]; }
+    return wcache[id]={path:parts.join("."), name, np:names.join(" > "), ws:seqs.join("."), ms};
+  }
+  return tables.PROJECT.map(pr=>{
+    const tasks=tables.TASK.filter(t=>t.proj_id===pr.proj_id);
+    const ms=[], acts=[], other=new Set();
+    const d10=v=>(v||"").slice(0,10)||null;
+    // Rule: if the project has a WBS named "Milestone(s)", its activities are the milestones (matches the P6 WBS count).
+    // Otherwise, fall back to the P6 activity type (Start Milestone / Finish Milestone).
+    const hasMsWbs=tasks.some(t=>wbsPath(t.wbs_id).ms);
+    let typedOutside=0;
+    for(const t of tasks){
+      const w=wbsPath(t.wbs_id);
+      const st=t.status_code==="TK_Complete"?"C":t.status_code==="TK_Active"?"A":"N";
+      const tf=st==="C"?null:tfOf(t);
+      const typed=t.task_type==="TT_Mile"||t.task_type==="TT_FinMile", isStart=t.task_type==="TT_Mile";
+      if(w.ms){ // only activities under the Milestones WBS are milestones
+        if(typed){
+          const act=isStart?t.act_start_date:t.act_end_date;
+          const fc=isStart?(t.restart_date||t.early_start_date||t.target_start_date):(t.reend_date||t.early_end_date||t.target_end_date);
+          ms.push({c:t.task_code,n:t.task_name,t:isStart?"S":"F",w:w.path,wn:w.name,wp:w.np,ws:w.ws,d:d10(act||fc),a:!!act,s:st,tf});
+        } else { // a non-milestone activity filed under the Milestones WBS: tracked on its finish date
+          const act=t.act_end_date;
+          ms.push({c:t.task_code,n:t.task_name,t:"F",via:"wbs",w:w.path,wn:w.name,wp:w.np,ws:w.ws,d:d10(act||t.reend_date||t.early_end_date||t.target_end_date),a:!!act,s:st,tf});
+        }
+        continue;
+      }
+      other.add(t.task_code);
+      if(!typed&&(t.task_type==="TT_LOE"||t.task_type==="TT_WBS")) continue; // level of effort and WBS summary bars are not trackable events
+      let es=d10(t.act_start_date||t.restart_date||t.early_start_date||t.target_start_date), ef=d10(t.act_end_date||t.reend_date||t.early_end_date||t.target_end_date);
+      let as=!!t.act_start_date, af=!!t.act_end_date;
+      if(typed){ typedOutside++; if(isStart){ ef=es; af=as; } else { es=ef; as=af; } }
+      acts.push({c:t.task_code,n:t.task_name,w:w.path,wn:w.name,wp:w.np,ws:w.ws,es,ef,as,af,s:st,tf,...(typed?{mt:isStart?"S":"F"}:{})});
+    }
+    return {code:pr.proj_short_name, name:pr.proj_short_name, dataDate:(pr.last_recalc_date||pr.next_data_date||"").slice(0,10)||null, milestones:ms, acts, other, activityCount:tasks.length, source:"XER", msRule:"wbs", hasMsWbs, typedOutside};
+  }).filter(p=>p.activityCount>0);
+}
+function parseTable(rows){
+  /* rows: array of arrays. Find header row. */
+  const keys={
+    id:[/^task_code$/,/^activity id$/,/^act(ivity)?[ _]?id$/,/^id$/],
+    name:[/^task_name$/,/^activity name$/,/^name$/,/^description$/,/^activity description$/],
+    type:[/^task_type$/,/^activity type$/,/^type$/],
+    wbs:[/^wbs_id$/,/^wbs$/,/^wbs code$/,/^wbs path$/],
+    wbsn:[/^wbs name$/,/^wbs_name$/],
+    start:[/^start_date$/,/^start$/,/^early start$/,/^start date$/,/^forecast start$/],
+    finish:[/^end_date$/,/^finish$/,/^early finish$/,/^finish date$/,/^forecast finish$/],
+    astart:[/^act_start_date$/,/^actual start$/],
+    afinish:[/^act_end_date$/,/^actual finish$/],
+    status:[/^status_code$/,/^activity status$/,/^status$/],
+    tf:[/^total float$/,/^total_float$/,/^total float \(d\)$/,/^tf$/]
+  };
+  let hi=-1, map=null;
+  for(let r=0;r<Math.min(rows.length,6);r++){
+    const hdr=rows[r].map(c=>String(c??"").trim().toLowerCase().replace(/\(\*\)|\*/g,"").trim());
+    const m={}; for(const k in keys){ const i=hdr.findIndex(h=>keys[k].some(re=>re.test(h))); if(i>=0) m[k]=i; }
+    if(m.id!=null && (m.start!=null||m.finish!=null)){ hi=r; map=m; break; }
+  }
+  if(hi<0) throw new Error("Could not find the column headers. The file needs Activity ID, Activity Name, Activity Type, WBS, Start and Finish columns (a standard P6 activity layout export).");
+  let start=hi+1;
+  // P6 Excel exports carry a second header row of field labels
+  if(rows[start] && String(rows[start][map.id]??"").toLowerCase().includes("activity id")) start++;
+  const ms=[], acts=[], other=new Set(); let count=0, typedOutside=0;
+  const wbsOf=row=>String(map.wbs!=null?row[map.wbs]:"")+" "+String(map.wbsn!=null?row[map.wbsn]:"");
+  let hasMsWbs=false; for(let r=start;r<rows.length&&!hasMsWbs;r++) if(rows[r]&&String(rows[r][map.id]??"").trim()&&MS_WBS.test(wbsOf(rows[r]))) hasMsWbs=true;
+  for(let r=start;r<rows.length;r++){
+    const row=rows[r]; const id=String(row[map.id]??"").trim(); if(!id) continue; count++;
+    const typeRaw=String(map.type!=null?row[map.type]:"").toLowerCase();
+    const typed=/mile/.test(typeRaw), inWbs=MS_WBS.test(wbsOf(row));
+    const isMs=inWbs, byWbs=isMs&&!typed; // only rows under the Milestones WBS are milestones
+    if(!isMs){
+      other.add(id);
+      if(!typed&&/level of effort|loe|wbs summary|tt_wbs/.test(typeRaw)) continue;
+      const mt=typed?(/start|tt_mile$/.test(typeRaw)&&!/fin/.test(typeRaw)?"S":"F"):null; if(mt) typedOutside++;
+      const s0=parseDateCell(row[map.start]), f0=parseDateCell(row[map.finish]);
+      const as0=map.astart!=null?parseDateCell(row[map.astart]):{d:null}, af0=map.afinish!=null?parseDateCell(row[map.afinish]):{d:null};
+      const st0=String(map.status!=null?row[map.status]:"").toLowerCase();
+      const af=!!af0.d||f0.actual||/complete/.test(st0), as=af||!!as0.d||s0.actual||/progress|active/.test(st0);
+      let es=as0.d||s0.d, ef=af0.d||f0.d, as1=as, af1=af;
+      if(mt==="S"){ ef=es||ef; af1=as1; } else if(mt==="F"){ es=ef||es; as1=af1; }
+      acts.push({c:id,n:String(map.name!=null?row[map.name]:"").trim(),w:String(map.wbs!=null?row[map.wbs]:"").trim(),wn:String(map.wbsn!=null?row[map.wbsn]:"").trim(),
+        es,ef,as:as1,af:af1,s:af1?"C":as1?"A":"N",...(mt?{mt}:{})});
+      continue;
+    }
+    const isStart=!byWbs&&/start|tt_mile$/.test(typeRaw) && !/fin/.test(typeRaw);
+    const main=parseDateCell(isStart?row[map.start]:row[map.finish]);
+    const alt=parseDateCell(isStart?row[map.finish]:row[map.start]);
+    const actCell=parseDateCell(isStart?(map.astart!=null?row[map.astart]:null):(map.afinish!=null?row[map.afinish]:null));
+    const d=actCell.d||main.d||alt.d; const a=!!actCell.d||main.actual;
+    const tfRaw=map.tf!=null?String(row[map.tf]??"").replace(/[^0-9.\-−]/g,"").replace("−","-"):""; let tf=tfRaw!==""&&!isNaN(parseFloat(tfRaw))?Math.round(parseFloat(tfRaw)):null;
+    if(tf!=null&&map.tfHours) tf=Math.round(tf/8);
+    const st=String(map.status!=null?row[map.status]:"").toLowerCase();
+    const s=a||/complete/.test(st)?"C":/progress|active/.test(st)?"A":"N";
+    ms.push({c:id,n:String(map.name!=null?row[map.name]:"").trim(),t:isStart?"S":"F",...(byWbs?{via:"wbs"}:{}),w:String(map.wbs!=null?row[map.wbs]:"").trim(),wn:String(map.wbsn!=null?row[map.wbsn]:"").trim(),d,a,s,tf:a?null:tf});
+  }
+  return {milestones:ms, acts, other, activityCount:count, msRule:"wbs", hasMsWbs, typedOutside};
+}
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function parseFile(file){
+  const buf=await file.arrayBuffer(); const ext=file.name.split(".").pop().toLowerCase();
+  if(!["xer","csv","xlsx","xls"].includes(ext)) throw new Error("Not a schedule file. Use a P6 .xer, or an activity export in .xlsx, .xls or .csv.");
+  if(ext==="xer") return parseXER(decodeText(buf));
+  let rows;
+  if(ext==="csv") rows=parseCSV(decodeText(buf));
+  else {
+    if(typeof XLSX==="undefined") throw new Error("Excel reader did not load. Save the file as CSV and upload again.");
+    const wb=XLSX.read(buf,{type:"array",cellDates:true});
+    let best=null;
+    for(const n of wb.SheetNames){ const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}); try{ const p=parseTable(r); if(!best||p.activityCount>best.activityCount) best=p; }catch(e){} }
+    if(!best) throw new Error("No sheet in this workbook has recognizable activity columns (Activity ID, Activity Type, Start, Finish).");
+    return [{code:"",name:file.name.replace(/\.[^.]+$/,""),dataDate:null,...best,source:"Excel"}];
+  }
+  const p=parseTable(rows);
+  return [{code:"",name:file.name.replace(/\.[^.]+$/,""),dataDate:null,...p,source:"CSV"}];
+}
+
+/* ================= Storage ================= */
+class DbStore{
+  constructor(db){ this.db=db; this.shared=true; this.unsubU=null; }
+  subProjects(cb, err){ return this.db.collection("projects").onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...structuredClone(d.data())})), s.metadata), err); }
+  subUploads(pid, cb, err){ if(this.unsubU) this.unsubU(); this.unsubU=this.db.collection("uploads").where("projectId","==",pid).onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...structuredClone(d.data())}))), err); }
+  saveProject(p){ const {id,...body}=p; return this.db.doc("projects/"+id).set(body); }
+  saveUpload(u){ const {id,...body}=u; return this.db.doc("uploads/"+id).set(body); }
+  deleteUpload(id){ return this.db.doc("uploads/"+id).delete(); }
+  async getUser(key){ const d=await this.db.doc("users/"+key).get(); return d.exists?structuredClone(d.data()):null; }
+  saveUser(key,u){ return this.db.doc("users/"+key).set(u); }
+  async listUploads(pid){ const s=await this.db.collection("uploads").where("projectId","==",pid).get(); return s.docs.map(d=>({id:d.id,...structuredClone(d.data())})); }
+  deleteProject(id){ return this.db.doc("projects/"+id).delete(); }
+  async saveActs(id, acts, oldChunks){
+    const n=Math.ceil(acts.length/ACT_CHUNK);
+    for(let i=0;i<n;i++) await this.db.doc(`uploads/${id}/acts/c${i}`).set({items:acts.slice(i*ACT_CHUNK,(i+1)*ACT_CHUNK)});
+    for(let i=n;i<(oldChunks||0);i++) await this.db.doc(`uploads/${id}/acts/c${i}`).delete();
+    return n;
+  }
+  async loadActs(id, n){
+    const snaps=await Promise.all(Array.from({length:n},(_,i)=>this.db.doc(`uploads/${id}/acts/c${i}`).get()));
+    return snaps.flatMap(s=>s.exists?(s.data().items||[]):[]);
+  }
+  async deleteActs(id, n){ for(let i=0;i<(n||0);i++) await this.db.doc(`uploads/${id}/acts/c${i}`).delete(); }
+}
+const ACT_CHUNK=1200;
+/* Local Node server store: data lives in the server's data folder; login is checked by the server */
+class ApiStore{
+  constructor(){ this.shared=true; this.server=true; this.pTimer=null; this.uTimer=null; this.pLast=""; this.uLast=""; this.pcb=null; this.ucb=null; this.upid=null; }
+  async call(method,url,body){
+    const res=await fetch(url,{method,credentials:"same-origin",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});
+    let data=null; try{ data=await res.json(); }catch(e){}
+    if(res.status===401&&!url.startsWith("/api/auth/")){ S.user=null; render(); }
+    if(!res.ok){ const e=new Error((data&&data.error)||("Server error "+res.status)); e.status=res.status; throw e; }
+    return data;
+  }
+  async pollP(){ if(S.user&&S.user.isAdmin){ this.call("GET","/api/auth/me").then(u=>{ if(u&&S.user&&u.pendingCount!==S.user.pendingCount){ S.user={...S.user,...u}; if(S.view!=="project"||!S.draft) renderSide(); } }).catch(()=>{}); }
+    try{ const list=await this.call("GET","/api/projects"); const k=JSON.stringify(list); if(k!==this.pLast){ this.pLast=k; this.pcb&&this.pcb(list,{fromCache:false}); } }
+    catch(e){ if(e.status===401&&this.pLast!=="[]"){ this.pLast="[]"; this.pcb&&this.pcb([],{fromCache:false}); } } }
+  async pollU(){ if(!this.upid) return; const pid=this.upid; try{ const list=await this.call("GET","/api/uploads?projectId="+encodeURIComponent(pid)); const k=JSON.stringify(list); if(pid===this.upid&&k!==this.uLast){ this.uLast=k; this.ucb&&this.ucb(list); } }catch(e){} }
+  subProjects(cb){ this.pcb=cb; this.pollP(); clearInterval(this.pTimer); this.pTimer=setInterval(()=>this.pollP(),15000); return ()=>clearInterval(this.pTimer); }
+  subUploads(pid,cb){ this.ucb=cb; this.upid=pid; this.uLast=""; this.pollU(); clearInterval(this.uTimer); this.uTimer=setInterval(()=>this.pollU(),15000); }
+  async saveProject(p){ const {id,...b}=p; await this.call("PUT","/api/projects/"+encodeURIComponent(id),b); await this.pollP(); }
+  async deleteProject(id){ await this.call("DELETE","/api/projects/"+encodeURIComponent(id)); await this.pollP(); }
+  async saveUpload(u){ const {id,...b}=u; await this.call("PUT","/api/uploads/"+encodeURIComponent(id),b); await this.pollU(); }
+  async deleteUpload(id){ await this.call("DELETE","/api/uploads/"+encodeURIComponent(id)); await this.pollU(); }
+  async listUploads(pid){ return this.call("GET","/api/uploads?projectId="+encodeURIComponent(pid)); }
+  async saveActs(id,acts,oldChunks,projectId){ await this.call("PUT","/api/acts/"+encodeURIComponent(id),{items:acts,projectId:projectId||S.pid}); return acts.length?1:0; }
+  async loadActs(id){ const d=await this.call("GET","/api/acts/"+encodeURIComponent(id)); return d.items||[]; }
+  async deleteActs(id){ await this.call("DELETE","/api/acts/"+encodeURIComponent(id)); }
+  async me(){ try{ return await this.call("GET","/api/auth/me"); }catch(e){ return null; } }
+  async afterAuth(u){ this.pLast=""; this.uLast=""; await this.pollP(); await this.pollU(); return u; }
+  async login(username,password){ return this.afterAuth(await this.call("POST","/api/auth/login",{username,password})); }
+  async register(name,username,password,email){ const u=await this.call("POST","/api/auth/register",{name,username,password,email}); return u&&u.pending?u:this.afterAuth(u); }
+  changePassword(current,next){ return this.call("POST","/api/auth/password",{current,next}); }
+  members(pid){ return this.call("GET",`/api/projects/${encodeURIComponent(pid)}/members`); }
+  setMember(pid,uid,role){ return this.call("PUT",`/api/projects/${encodeURIComponent(pid)}/members/${uid}`,{role}); }
+  removeMember(pid,uid){ return this.call("DELETE",`/api/projects/${encodeURIComponent(pid)}/members/${uid}`); }
+  activity(pid){ return this.call("GET",`/api/projects/${encodeURIComponent(pid)}/activity`); }
+  searchUsers(q){ return this.call("GET","/api/users?q="+encodeURIComponent(q||"")); }
+  adminUsers(){ return this.call("GET","/api/admin/users"); }
+  adminAction(id,action){ return this.call("POST","/api/admin/users/"+id,{action}); }
+  async logout(){ await this.call("POST","/api/auth/logout",{}); this.pLast=""; this.uLast=""; }
+}
+class LocalStore{
+  constructor(){ this.shared=false; this.k="stelic-milestone-config-v1"; this.data={projects:{},uploads:{}}; try{ const s=localStorage.getItem(this.k); if(s) this.data=JSON.parse(s); }catch(e){} this.pcb=null; this.ucb=null; this.upid=null; }
+  persist(){ try{ localStorage.setItem(this.k, JSON.stringify(this.data)); }catch(e){ toast("Browser storage is full or unavailable; changes will last only until this page closes."); } }
+  emitP(){ this.pcb && this.pcb(Object.entries(this.data.projects).map(([id,v])=>({id,...structuredClone(v)})), {fromCache:false}); }
+  emitU(){ this.ucb && this.ucb(Object.entries(this.data.uploads).filter(([,v])=>v.projectId===this.upid).map(([id,v])=>({id,...structuredClone(v)}))); }
+  subProjects(cb){ this.pcb=cb; setTimeout(()=>this.emitP(),0); return ()=>{}; }
+  subUploads(pid, cb){ this.ucb=cb; this.upid=pid; setTimeout(()=>this.emitU(),0); }
+  async saveProject(p){ const {id,...b}=p; this.data.projects[id]=structuredClone(b); this.persist(); this.emitP(); }
+  async saveUpload(u){ const {id,...b}=u; this.data.uploads[id]=structuredClone(b); this.persist(); this.emitU(); }
+  async deleteUpload(id){ delete this.data.uploads[id]; this.persist(); this.emitU(); }
+  async getUser(key){ return (this.data.users&&this.data.users[key])?structuredClone(this.data.users[key]):null; }
+  async saveUser(key,u){ this.data.users=this.data.users||{}; this.data.users[key]=structuredClone(u); this.persist(); }
+  async listUploads(pid){ return Object.entries(this.data.uploads).filter(([,v])=>v.projectId===pid).map(([id,v])=>({id,...structuredClone(v)})); }
+  async deleteProject(id){ delete this.data.projects[id]; this.persist(); this.emitP(); }
+  async saveActs(id, acts){ this.data.acts=this.data.acts||{}; this.data.acts[id]=acts; this.persist(); return Math.ceil(acts.length/ACT_CHUNK); }
+  async loadActs(id){ return (this.data.acts&&this.data.acts[id])||[]; }
+  async deleteActs(id){ if(this.data.acts) delete this.data.acts[id]; this.persist(); }
+}
+
+/* ================= State ================= */
+const S={ store:null, projects:[], pid:null, uploads:[], uploadsFor:null, draft:null, savedFlash:false,
+  f:{q:"",type:"",wbs:"",show:"",all:false}, sort:{k:"d",dir:1}, dsort:{k:"d",dir:1}, tab:"configure", view:"home", search:"", user:null, authMode:"login", readOnly:false, loaded:false,
+  dview:(()=>{ try{ return localStorage.getItem("stelic-mc-dview")||"gantt"; }catch(e){ return "gantt"; } })(),
+  dgroup:(()=>{ try{ return localStorage.getItem("stelic-mc-dgroup")||"none"; }catch(e){ return "none"; } })(),
+  cfgView:(()=>{ try{ return localStorage.getItem("stelic-mc-cfgview")||"tree"; }catch(e){ return "tree"; } })(), treeOpen:null,
+  tmode:(()=>{ try{ return localStorage.getItem("stelic-mc-tmode")||"date"; }catch(e){ return "date"; } })(),
+  acts:{} /* uploadId -> Map of activities | "loading" | "error" */ };
+
+function proj(){ return S.projects.find(p=>p.id===S.pid)||null; }
+function sortedUploads(){ return [...S.uploads].sort((a,b)=>(a.dataDate||"").localeCompare(b.dataDate||"")||(a.uploadedAt||"").localeCompare(b.uploadedAt||"")); }
+/* WBS display: the WBS name, with the code added only when two WBS elements share a name */
+function wbsLabels(items){
+  const info=new Map();
+  for(const x of items){ if(!x||!x.w) continue; const cur=info.get(x.w)||{n:"",p:""}; if(!cur.n&&x.wn) cur.n=String(x.wn).trim(); if(!cur.p&&x.wp) cur.p=String(x.wp).trim(); info.set(x.w,cur); }
+  const count=new Map(); for(const v of info.values()){ const n=v.n||""; count.set(n,(count.get(n)||0)+1); }
+  const out=new Map();
+  for(const [code,v] of info){ const n=v.n||code; out.set(code,v.n&&count.get(v.n)>1?(v.p&&v.p!==v.n?v.p:`${n} (${code})`):n); }
+  return out;
+}
+function basisOf(info){ return info&&info.basis?info.basis:(info&&info.type==="S"?"S":"F"); }
+/* A non-milestone activity tracked as a milestone point, on its start or finish date */
+function actPoint(a,basis){
+  const done=basis==="S"?a.as:a.af;
+  return {c:a.c,n:a.n,t:"A",mt:a.mt,basis,tf:a.tf,w:a.w,wn:a.wn,wp:a.wp,ws:a.ws,d:basis==="S"?a.es:a.ef,a:!!done,s:done?"C":a.s==="N"?"N":"A",es:a.es,ef:a.ef};
+}
+function ensureActs(u){
+  if(!u||!u.actChunks||S.acts[u.id]) return;
+  S.acts[u.id]="loading";
+  S.store.loadActs(u.id,u.actChunks).then(list=>{ const m=new Map(); for(const a of list) m.set(a.c,a); S.acts[u.id]=m; render(); })
+    .catch(()=>{ S.acts[u.id]="error"; render(); });
+}
+function ctx(){
+  const p=proj(); const ups=S.uploadsFor===S.pid?sortedUploads():[];
+  const latest=ups[ups.length-1]||null, prev=ups[ups.length-2]||null;
+  const baseline=p&&p.baselineUploadId?ups.find(u=>u.id===p.baselineUploadId)||null:null;
+  const sel=(p&&p.selections)||{};
+  const viewOf=u=>{
+    const ms=new Map(); if(u) for(const x of u.milestones||[]) ms.set(x.c,x);
+    const st=u?S.acts[u.id]:null;
+    return {u, ms, acts:st instanceof Map?st:null, pending:!!(u&&u.actChunks&&!(st instanceof Map)&&st!=="error"), hasActs:!!(u&&u.actChunks)};
+  };
+  const L=viewOf(latest), P=viewOf(prev), B=viewOf(baseline);
+  /* Resolve a tracked code (or its earlier IDs) in one upload: milestones first, then activities */
+  const look=(V,code,info)=>{
+    info=info||sel[code]; const keys=[code,...((info&&info.aliases)||[])];
+    for(const k of keys) if(V.ms.has(k)) return V.ms.get(k);
+    if(V.acts) for(const k of keys) if(V.acts.has(k)) return actPoint(V.acts.get(k),basisOf(info));
+    return null;
+  };
+  const c={p,ups,latest,prev,baseline,L,P,B,sel,look,viewOf};
+  // Load activity data only when it is needed: the toggle is on, or a tracked code is not a milestone
+  if(S.store){
+    const needs=V=>V.u&&((S.f.all||S.cfgView==="tree")&&V===L || Object.keys(sel).some(k=>!look({ms:V.ms,acts:null},k)));
+    [L,P,B].forEach(V=>{ if(needs(V)||((S.f.all||S.cfgView==="tree")&&V===P)) ensureActs(V.u); });
+  }
+  return c;
+}
+function computeFlags(c){
+  const out=[]; if(!c.latest) return out;
+  const acks=(c.p&&c.p.acks)||{};
+  const nameIdx=new Map();
+  const addName=(x,isAct)=>{ const k=normName(x.n); if(!nameIdx.has(k)) nameIdx.set(k,[]); nameIdx.get(k).push({...x,isAct}); };
+  for(const m of c.latest.milestones) addName(m,false);
+  if(c.L.acts) for(const a of c.L.acts.values()) addName(a,true);
+  for(const [code,info] of Object.entries(c.sel)){
+    if(c.look(c.L,code)) continue;
+    if(c.L.pending) continue; // activity data still loading; do not raise a false flag
+    const other=!c.L.acts&&(c.latest.otherSel||[]).includes(code);
+    let kind="missing", sugg=null;
+    if(other) kind="notms";
+    else {
+      const cands=(nameIdx.get(normName(info.name))||[]).filter(m=>!c.sel[m.c]);
+      if(cands.length===1){ kind="idchange"; sugg=cands[0].isAct?actPoint(cands[0],basisOf(info)):cands[0]; }
+    }
+    out.push({code,info,kind,sugg,acked:acks[code]===c.latest.id});
+  }
+  return out;
+}
+function statusOf(row){
+  if(!row.cur&&row.loading) return {k:"nobase",label:"Loading activity data"};
+  if(!row.cur) return {k:"missing",label:"Not in latest schedule"};
+  if(row.cur.s==="C"||row.cur.a) return {k:"complete",label:"Complete"};
+  if(row.vari==null) return {k:"nobase",label:row.cur.s==="A"?"In progress":"No baseline"};
+  if(row.vari>=0) return {k:"ontrack",label:row.vari>0?"Ahead "+row.vari+"d":"On track"};
+  if(row.vari>=-14) return {k:"minor",label:"Behind "+(-row.vari)+"d"};
+  return {k:"major",label:"Behind "+(-row.vari)+"d"};
+}
+const ICON={
+  complete:`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="#0ca30c"/><path d="M3.8 7.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  ontrack:`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#0ca30c" stroke-width="2"/></svg>`,
+  minor:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5l6 10.5H1z" fill="#fab219"/><rect x="6.2" y="5" width="1.6" height="3.8" fill="#0b0b0b"/><rect x="6.2" y="9.6" width="1.6" height="1.5" fill="#0b0b0b"/></svg>`,
+  major:`<svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="2" fill="#d03b3b"/><rect x="6.2" y="3.4" width="1.6" height="4.6" fill="#fff"/><rect x="6.2" y="9.2" width="1.6" height="1.6" fill="#fff"/></svg>`,
+  missing:`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#d03b3b" stroke-width="2" stroke-dasharray="2.5 2"/></svg>`,
+  nobase:`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#7a7a73" stroke-width="2"/></svg>`
+};
+const STATUS_COLOR={complete:"#0ca30c",ontrack:"#2f6fb3",minor:"#fab219",major:"#d03b3b",missing:"#d03b3b",nobase:"#7a7a73"};
+function dashRows(c){
+  return Object.entries(c.sel).map(([code,info])=>{
+    const cur=c.look(c.L,code), prv=c.look(c.P,code), base=c.look(c.B,code);
+    const r={key:code,code:cur?cur.c:code,name:cur?cur.n:info.name,tf:cur&&cur.tf!=null?cur.tf:null,type:cur?cur.t:info.type,basis:basisOf(info),wbs:cur?cur.w:(info.wbs||""),wbsn:(cur&&cur.wn)||info.wbsn||"",wbsp:(cur&&cur.wp)||info.wbsp||"",cur,prv,base,
+      loading:!cur&&c.L.pending,
+      vari:base&&cur?days(cur.d,base.d):null, move:prv&&cur?days(cur.d,prv.d):null}; // + = ahead / pulled in, - = behind / slipped
+    r.st=statusOf(r); return r;
+  });
+}
+
+/* ================= Accounts ================= */
+const SESSION_KEY="stelic-mc-session";
+const ICONS={
+  folder:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 14v-2M12 14v-4M16 14v-3"/></svg>`,
+  search:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a7a73" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  plus:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  upload:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>`,
+  flask:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg>`,
+  out:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg>`,
+  shield:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  key:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>`,
+  chev:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a9a93" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`,
+  cal:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a7a73" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  s1:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>`,
+  s2:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
+  s3:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>`
+};
+const userKey=u=>String(u||"").trim().toLowerCase();
+function b64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+async function hashPw(pw,saltB64,iter){
+  const salt=Uint8Array.from(atob(saltB64),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},key,256));
+}
+function initials(n){ return String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"?"; }
+function ago(iso){ if(!iso) return ""; const m=Math.round((Date.now()-Date.parse(iso))/60000); if(m<1) return "just now"; if(m<60) return m+" min ago"; const h=Math.round(m/60); if(h<24) return h+" h ago"; const d=Math.round(h/24); if(d<30) return d+" d ago"; return fmtD(iso.slice(0,10)); }
+function setSession(u){ try{ localStorage.setItem(SESSION_KEY,JSON.stringify({username:u.username,at:Date.now()})); }catch(e){} }
+async function restoreSession(){
+  if(S.store.server){ const u=await S.store.me(); if(u) S.user=u; return; }
+  let ses=null; try{ ses=JSON.parse(localStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
+  if(!ses||!ses.username||Date.now()-ses.at>14*86400000) return;
+  try{ const u=await S.store.getUser(userKey(ses.username)); if(u) S.user={username:u.username,name:u.name}; }catch(e){}
+}
+function logout(){
+  const go=()=>{ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} if(S.store&&S.store.server) S.store.logout().catch(()=>{}); S.user=null; S.draft=null; S.view="home"; S.authMode="login"; location.hash="projects"; render(); };
+  if(S.draft) confirmModal("Sign out with unsaved selections?","Your unsaved milestone selections will be lost.","Sign out",async()=>go()); else go();
+}
+function loginHTML(){
+  const reg=S.authMode==="register";
+  return `<div class="login-bg"><form class="login" id="authForm" autocomplete="on">
+    <div class="logo"><div class="mark">S</div><div><b>Stelic</b><span>Milestone Center</span></div></div>
+    <h2>${reg?"Create your account":"Sign in"}</h2>
+    <p class="sub">${reg?"Request access. An administrator approves new accounts before they can sign in.":"Welcome back. Sign in to see your projects."}</p>
+    ${reg?`<label for="aName">Full name</label><input id="aName" autocomplete="name" required>
+      <label for="aEmail">Work email</label><input id="aEmail" type="email" autocomplete="email" required placeholder="name@stelic.com">`:""}
+    <label for="aUser">${reg?"Username (your login ID)":"Username or email"}</label><input id="aUser" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    <label for="aPw">Password</label><input id="aPw" type="password" autocomplete="${reg?"new-password":"current-password"}" required>
+    ${reg?`<label for="aPw2">Confirm password</label><input id="aPw2" type="password" autocomplete="new-password" required>`:""}
+    <div id="aErr"></div>
+    <button class="btn navy" type="submit" id="aGo">${reg?"Request access":"Sign in"}</button>
+    <div class="alt">${reg?`Already have an account? <a id="aSwap">Sign in</a>`:`New to Milestone Center? <a id="aSwap">Request access</a>`}</div>
+    <div class="fine">${reg?"Use at least 10 characters, and a password you do not use for email or other Stelic systems.":"Insight, Action and Impact"}</div>
+  </form></div>`;
+}
+function wireLogin(){
+  $("#aSwap").onclick=()=>{ S.authMode=S.authMode==="login"?"register":"login"; $("#app").dataset.view=""; render(); };
+  const err=m=>{ $("#aErr").innerHTML=`<div class="err">${esc(m)}</div>`; };
+  $("#authForm").onsubmit=async e=>{
+    e.preventDefault();
+    const btn=$("#aGo"); const uname=$("#aUser").value.trim(), pw=$("#aPw").value, key=userKey(uname);
+    btn.disabled=true;
+    try{
+      if(S.store.server){
+        if(S.authMode==="register"){
+          if(pw!==$("#aPw2").value) return err("The two passwords do not match.");
+          const u=await S.store.register($("#aName").value.trim(),uname,pw,$("#aEmail").value.trim());
+          if(u.pending){ $("#authForm").innerHTML=`<div class="logo"><div class="mark">S</div><div><b>Stelic</b><span>Milestone Center</span></div></div>
+            <h2>Request sent</h2><p class="sub">Thanks. An administrator needs to approve your account. You can sign in as <b>${esc(uname)}</b> once it is approved.</p>
+            <button type="button" class="btn navy" id="aBack">Back to sign in</button>`; $("#aBack").onclick=()=>{ S.authMode="login"; $("#app").dataset.view=""; render(); }; return; }
+          S.user=await S.store.me()||u; toast(u.firstAdmin?`Account created. As the first user, ${u.name} is the administrator.`:`Account created. Welcome, ${u.name}.`);
+        } else { await S.store.login(uname,pw); S.user=await S.store.me(); }
+        S.view="home"; if(!["projects",""].includes(location.hash.replace("#",""))) location.hash="projects";
+        render(); return;
+      }
+      if(S.authMode==="register"){
+        const name=$("#aName").value.trim();
+        if(!/^[a-z0-9._-]{3,32}$/.test(key)) return err("Usernames are 3 to 32 characters: letters, numbers, dots, dashes or underscores.");
+        if(pw.length<8) return err("Use at least 8 characters for the password.");
+        if(pw!==$("#aPw2").value) return err("The two passwords do not match.");
+        if(await S.store.getUser(key)) return err("That username is taken. Pick another, or sign in.");
+        const salt=b64(crypto.getRandomValues(new Uint8Array(16))), iter=150000;
+        const u={username:uname,name:name||uname,salt,iter,hash:await hashPw(pw,salt,iter),createdAt:new Date().toISOString()};
+        await S.store.saveUser(key,u);
+        S.user={username:u.username,name:u.name}; setSession(u);
+        toast(`Account created. Welcome, ${u.name}.`);
+      } else {
+        const u=await S.store.getUser(key);
+        if(!u||await hashPw(pw,u.salt,u.iter)!==u.hash) return err("Username or password is incorrect.");
+        S.user={username:u.username,name:u.name}; setSession(u);
+      }
+      S.view="home"; if(!["projects",""].includes(location.hash.replace("#",""))) location.hash="projects";
+      render();
+    }catch(ex){
+      if(ex&&ex.code==="invalid_argument"&&S.store.shared) err("This view cannot save accounts. Ask the page owner for Contributor access.");
+      else err(ex&&ex.status&&ex.status<500?ex.message:"Something went wrong: "+(ex&&ex.message||ex));
+    }finally{ const b2=$("#aGo"); if(b2) b2.disabled=false; }
+  };
+  setTimeout(()=>{ const f=$("#aName")||$("#aUser"); if(f) f.focus(); },0);
+}
+
+
+/* ================= Teams, administration and passwords ================= */
+const ROLE_LABEL={owner:"Owner",editor:"Editor",viewer:"Viewer",admin:"Admin"};
+const ROLE_HELP={owner:"Can change everything, manage the team and delete the project",editor:"Can upload schedules, change selections and the baseline",viewer:"Can look at everything but not change it"};
+const ACTION_LABEL={project_created:"created the project",configuration_saved:"saved the milestone configuration",baseline_changed:"changed the approved baseline",schedule_uploaded:"uploaded a schedule",schedule_replaced:"replaced a schedule update",schedule_deleted:"deleted a schedule update",member_added:"added a team member",member_role_changed:"changed a team member's role",member_removed:"removed a team member",member_left:"left the project",project_deleted:"deleted the project"};
+function fmtWhen(iso){ const d=new Date(iso); return isNaN(d)?"":`${fmtD(d.toISOString().slice(0,10))} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+async function renderTeam(p){
+  const tok=S.teamTok=(S.teamTok||0)+1; const canManage=["owner","admin"].includes(S.role);
+  let members=[], acts=[];
+  try{ [members,acts]=await Promise.all([S.store.members(p.id),S.store.activity(p.id)]); }catch(e){ if(tok===S.teamTok&&$("#teamBox")) $("#teamBox").innerHTML=`<div class="err">${esc(e.message||e)}</div>`; return; }
+  const box=$("#teamBox"); if(!box||tok!==S.teamTok) return; // a newer redraw took over
+  const owners=members.filter(m=>m.role==="owner").length;
+  box.innerHTML=`<div class="teamgrid"><div class="card" style="padding:0">
+      <div class="section-title" style="padding:14px 16px 0"><div><h2>Team (${members.length})</h2><div class="hint">${canManage?"Add colleagues and choose what they can do.":"Only project owners can change the team."}</div></div></div>
+      ${canManage?`<div class="addmem"><div style="position:relative;flex:1"><input id="memQ" placeholder="Add a person: search name, username or email" autocomplete="off"><div class="tpanel" id="memRes" hidden style="width:100%"></div></div>
+        <select id="memRole"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>`:""}
+      <table class="grid" style="border:0;border-radius:0"><thead><tr><th>Person</th><th>Role</th><th>Added</th><th></th></tr></thead><tbody>
+      ${members.map(m=>{ const self=m.id===S.user.id; const lastOwner=m.role==="owner"&&owners<=1;
+        return `<tr><td><b>${esc(m.name)}</b>${self?` <span class="hint">(you)</span>`:""}<div class="hint">@${esc(m.username)} · ${esc(m.email||"")}</div></td>
+          <td>${canManage&&!lastOwner?`<select data-mrole="${esc(m.id)}">${["owner","editor","viewer"].map(r=>`<option value="${r}" ${m.role===r?"selected":""}>${ROLE_LABEL[r]}</option>`).join("")}</select>`:`<span class="role role-${esc(m.role)}" title="${esc(ROLE_HELP[m.role])}">${ROLE_LABEL[m.role]}</span>`}</td>
+          <td class="hint">${esc(fmtWhen(m.added_at))}${m.added_by&&m.added_by!==m.username?` by ${esc(m.added_by)}`:""}</td>
+          <td style="text-align:right">${(canManage||self)&&!lastOwner?`<button class="btn small ${self?"":"danger"}" data-mdel="${esc(m.id)}">${self?"Leave":"Remove"}</button>`:""}</td></tr>`; }).join("")}
+      </tbody></table>
+      <div class="hint" style="padding:10px 16px">${Object.entries(ROLE_HELP).map(([k,v])=>`<b>${ROLE_LABEL[k]}</b>: ${v}.`).join(" ")} Administrators can see and manage every project.</div></div>
+    <div class="card" style="padding:0"><div class="section-title" style="padding:14px 16px 0"><div><h2>Activity log</h2><div class="hint">Everything people did in this project, newest first.</div></div></div>
+      <div class="actlog">${acts.length?acts.map(a=>`<div class="actrow"><div class="avatar" style="width:26px;height:26px;font-size:11px">${esc(initials(a.username||"?"))}</div><div><b>${esc(a.username||"Someone")}</b> ${esc(ACTION_LABEL[a.action]||a.action.replace(/_/g," "))}${actDetail(a)}<div class="hint">${esc(fmtWhen(a.at))}</div></div></div>`).join(""):`<div class="hint" style="padding:16px">No activity yet.</div>`}</div></div></div>`;
+  if(canManage){
+    const qi=$("#memQ"), res=$("#memRes"); let t=null;
+    const search=async()=>{ const v=qi.value.trim(); if(!v){ res.hidden=true; return; }
+      let list=[]; try{ list=await S.store.searchUsers(v); }catch(e){}
+      const have=new Set(members.map(m=>m.id)); list=list.filter(u=>!have.has(u.id));
+      res.innerHTML=list.length?list.map(u=>`<div class="titem" data-madd="${esc(u.id)}"><b>${esc(u.name)}</b><span class="hint">@${esc(u.username)} · ${esc(u.email||"")}</span></div>`).join(""):`<div class="hint" style="padding:8px 10px">No approved user matches. New people must request access and be approved first.</div>`;
+      res.hidden=false; };
+    qi.oninput=()=>{ clearTimeout(t); t=setTimeout(search,200); };
+    res.onclick=async e=>{ const it=e.target.closest("[data-madd]"); if(!it) return;
+      try{ await S.store.setMember(p.id,it.dataset.madd,$("#memRole").value); toast("Added to the project."); S.store.pollP(); renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); } };
+  }
+  box.querySelectorAll("[data-mrole]").forEach(sel=>sel.onchange=async()=>{ try{ await S.store.setMember(p.id,sel.dataset.mrole,sel.value); toast("Role updated."); renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); renderTeam(p); } });
+  box.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ const self=b.dataset.mdel===S.user.id;
+    confirmModal(self?"Leave this project?":"Remove this person from the project?",self?"You will lose access to this project unless someone adds you again.":"They will no longer see this project.",self?"Leave":"Remove",async()=>{
+      try{ await S.store.removeMember(p.id,b.dataset.mdel); toast(self?"You left the project.":"Removed from the project."); await S.store.pollP(); if(self) goHome(); else renderTeam(p); }catch(ex){ toast(ex.message||String(ex)); } }); });
+}
+function actDetail(a){ const d=a.detail||{}; const bits=[];
+  if(d.file) bits.push(esc(d.file)); if(d.dataDate) bits.push("data date "+fmtD(String(d.dataDate).slice(0,10)));
+  if(d.user) bits.push("@"+esc(d.user)); if(d.role) bits.push(esc(ROLE_LABEL[d.role]||d.role)); if(d.tracked!=null) bits.push(d.tracked+" tracked items");
+  return bits.length?`: <span class="hint">${bits.join(", ")}</span>`:""; }
+async function renderAdmin(){
+  $("#pageHead").innerHTML=`<div class="grow"><h1>Administration</h1></div>`;
+  const m=$("#main"); m.innerHTML=`<p class="muted">Loading users</p>`;
+  const tok=S.admTok=(S.admTok||0)+1;
+  let users=[]; try{ users=await S.store.adminUsers(); }catch(e){ m.innerHTML=`<div class="err">${esc(e.message||e)}</div>`; return; }
+  if(S.view!=="admin"||tok!==S.admTok) return;
+  const pend=users.filter(u=>u.status==="pending"), rest=users.filter(u=>u.status!=="pending");
+  S.user={...S.user,pendingCount:pend.length}; renderSide();
+  const row=u=>{ const self=u.id===S.user.id;
+    const acts=u.status==="pending"?`<button class="btn small primary" data-adm="approve" data-uid="${u.id}">Approve</button> <button class="btn small" data-adm="approve_admin" data-uid="${u.id}">Approve as admin</button> <button class="btn small danger" data-adm="reject" data-uid="${u.id}">Reject</button>`
+      :[u.status==="active"&&!self?`<button class="btn small" data-adm="disable" data-uid="${u.id}">Disable</button>`:"",
+        u.status!=="active"?`<button class="btn small" data-adm="enable" data-uid="${u.id}">Enable</button>`:"",
+        u.status==="active"&&!u.is_admin?`<button class="btn small" data-adm="make_admin" data-uid="${u.id}">Make admin</button>`:"",
+        u.is_admin&&!self?`<button class="btn small" data-adm="remove_admin" data-uid="${u.id}">Remove admin</button>`:"",
+        `<button class="btn small" data-adm="reset_password" data-uid="${u.id}">Reset password</button>`].join(" ");
+    return `<tr><td><b>${esc(u.name)}</b>${self?` <span class="hint">(you)</span>`:""}<div class="hint">@${esc(u.username)} · ${esc(u.email)}</div></td>
+      <td><span class="ustat ust-${u.status}">${esc(u.status[0].toUpperCase()+u.status.slice(1))}</span>${u.is_admin?` <span class="role role-admin">Admin</span>`:""}</td>
+      <td class="hint">${esc(fmtWhen(u.created_at))}</td><td class="hint">${u.status==="pending"?"":esc(u.last_login?fmtWhen(u.last_login):"Never")}</td><td class="num">${u.projects}</td>
+      <td style="text-align:right;white-space:nowrap">${acts}</td></tr>`; };
+  const table=(list,empty)=>list.length?`<table class="grid"><thead><tr><th>Person</th><th>Status</th><th>Requested</th><th>Last sign-in</th><th class="num">Projects</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table>`:`<div class="hint" style="padding:10px 0">${empty}</div>`;
+  m.innerHTML=`<div class="section-title"><div><h2>Access requests (${pend.length})</h2><div class="hint">New registrations cannot sign in until approved here.</div></div></div>${table(pend,"No pending requests.")}
+    <div class="section-title" style="margin-top:24px"><div><h2>All users (${rest.length})</h2><div class="hint">Disabling someone signs them out immediately. Reset password gives you a one-time password to pass on; they must change it at next sign-in.</div></div></div>${table(rest,"No users yet.")}`;
+  m.querySelectorAll("[data-adm]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.adm, u=users.find(x=>x.id===b.dataset.uid);
+    const run=async()=>{ try{ const r=await S.store.adminAction(u.id,a);
+        if(r.tempPassword){ $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Temporary password for ${esc(u.name)}</h3><p>Give this to <b>@${esc(u.username)}</b> directly. They must choose a new password when they sign in. It is shown only once.</p><div class="temppw" id="tpw">${esc(r.tempPassword)}</div><div class="row"><button class="btn" id="tpCopy">Copy</button><button class="btn primary" id="mOk">Done</button></div></div></div>`;
+          $("#mOk").onclick=closeModal; $("#tpCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(r.tempPassword); toast("Copied."); }catch(e){ toast("Copy was blocked; select the text instead."); } }; }
+        else toast({approve:"Approved. They can sign in now.",approve_admin:"Approved as administrator.",reject:"Request rejected.",disable:"Account disabled.",enable:"Account enabled.",make_admin:"Now an administrator.",remove_admin:"Administrator rights removed."}[a]||"Done.");
+        renderAdmin(); }catch(ex){ toast(ex.message||String(ex)); } };
+    if(["reject","disable","remove_admin","reset_password"].includes(a)) confirmModal({reject:`Reject ${u.name}'s request?`,disable:`Disable ${u.name}?`,remove_admin:`Remove administrator rights from ${u.name}?`,reset_password:`Reset ${u.name}'s password?`}[a],{reject:"They will not be able to sign in.",disable:"They are signed out now and cannot sign in until enabled again.",remove_admin:"They keep their project access but can no longer approve users or see every project.",reset_password:"Their current password stops working and they are signed out."}[a],{reject:"Reject",disable:"Disable",remove_admin:"Remove",reset_password:"Reset"}[a],run);
+    else run(); });
+}
+function passwordModal(forced){
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><form class="modal" id="pwForm"><h3>${forced?"Choose a new password":"Change password"}</h3>
+    ${forced?`<p class="hint">Your password was reset by an administrator. Choose a new one to continue.</p>`:`<div class="field"><label class="l" for="pwCur">Current password</label><input type="password" id="pwCur" autocomplete="current-password" required></div>`}
+    <div class="field"><label class="l" for="pwNew">New password (at least 10 characters)</label><input type="password" id="pwNew" autocomplete="new-password" required></div>
+    <div class="field"><label class="l" for="pwNew2">Confirm new password</label><input type="password" id="pwNew2" autocomplete="new-password" required></div>
+    <div id="pwErr"></div><div class="row">${forced?"":`<button type="button" class="btn" id="pwCancel">Cancel</button>`}<button class="btn primary" type="submit">Save password</button></div></form></div>`;
+  if(!forced) $("#pwCancel").onclick=closeModal;
+  $("#pwForm").onsubmit=async e=>{ e.preventDefault(); const n=$("#pwNew").value;
+    if(n!==$("#pwNew2").value){ $("#pwErr").innerHTML=`<div class="err">The two passwords do not match.</div>`; return; }
+    try{ await S.store.changePassword(forced?"":$("#pwCur").value,n); S.user={...S.user,mustChangePw:false}; closeModal(); toast("Password changed."); }
+    catch(ex){ $("#pwErr").innerHTML=`<div class="err">${esc(ex.message||ex)}</div>`; } };
+}
+
+/* ================= Rendering ================= */
+function render(){
+  const tp=$("#tip"); if(tp) tp.style.display="none";
+  const app=$("#app");
+  if(!S.store||!S.loaded||!S.authChecked){ app.dataset.view="loading"; app.innerHTML=`<div class="login-bg"><p class="muted">Loading</p></div>`; return; }
+  if(!S.user){ if(app.dataset.view!=="login"){ app.dataset.view="login"; app.innerHTML=loginHTML(); wireLogin(); } return; }
+  if(app.dataset.view!=="shell"){ app.dataset.view="shell"; app.innerHTML=shellHTML(); wireShell(); }
+  if(S.view==="project"&&!proj()) S.view="home";
+  if(S.view==="admin"&&!S.user.isAdmin) S.view="home";
+  if(S.user.mustChangePw&&!$("#pwForm")) passwordModal(true);
+  // project role decides what this person can change
+  const pr=S.view==="project"?proj():null; S.role=pr?(pr.myRole||"viewer"):null;
+  S.readOnly=!!pr&&!["owner","editor","admin"].includes(S.role);
+  renderSide(); renderBanner();
+  if(S.view==="home") renderHome(); else if(S.view==="admin") renderAdmin(); else renderProject();
+}
+function shellHTML(){
+  return `<div class="shell"><aside class="side">
+    <div class="logo"><div class="mark">S</div><div><b>Stelic</b><span>Milestone Center</span></div></div>
+    <label class="side-search">${ICONS.search}<input id="sideSearch" placeholder="Search projects" value="${esc(S.search)}"><kbd>Ctrl K</kbd></label>
+    <button class="navlink" id="navProjects">${ICONS.folder}Projects</button>
+    <button class="navlink" id="navAdmin" hidden>${ICONS.shield}Admin<span class="navcount" id="admCount" hidden></span></button>
+    <div class="side-sub">Recent</div><div id="sideProjects"></div>
+    <div class="side-foot"><div class="me"><div class="avatar" id="meAv"></div><div class="who"><b id="meName"></b><span id="meUser"></span></div>
+      <button class="btn plain small" id="pwBtn" title="Change password">${ICONS.key}</button><button class="btn plain small" id="logoutBtn" title="Sign out">${ICONS.out}</button></div>
+      <div class="hint" id="storeNote" style="padding:2px 8px 0"></div></div>
+  </aside><div class="content"><div class="pagehead" id="pageHead"></div><div id="banner"></div><div class="wrap" id="main"></div></div></div>`;
+}
+function wireShell(){
+  $("#navProjects").onclick=()=>goHome();
+  $("#logoutBtn").onclick=logout;
+  $("#pwBtn").onclick=()=>passwordModal(false);
+  $("#navAdmin").onclick=()=>{ if(S.draft&&S.view==="project"){ confirmModal("Leave with unsaved selections?","Your unsaved milestone selections for this project will be lost.","Discard and leave",async()=>{ S.draft=null; S.view="admin"; location.hash="admin"; render(); }); return; } S.view="admin"; location.hash="admin"; render(); };
+  $("#sideSearch").oninput=e=>{ S.search=e.target.value; if(S.view!=="home"){ goHome(); } else renderHome(); };
+}
+function goHome(){
+  const go=()=>{ S.draft=null; S.view="home"; location.hash="projects"; render(); };
+  if(S.draft&&S.view==="project") confirmModal("Leave with unsaved selections?","Your unsaved milestone selections for this project will be lost.","Discard and leave",async()=>go()); else go();
+}
+function openProject(id,tab){
+  const go=()=>{ if(S.pid!==id){ S.pid=id; S.uploadsFor=null; S.draft=null; S.editing=false; S.treeOpen=null; S.nodeMore={}; S.xopen=new Set(); S.savedFlash=false; S.f={q:"",type:"",wbs:"",show:""}; subUploads(); }
+    S.view="project"; S.tab=tab||"configure"; location.hash=S.tab; render(); };
+  if(S.draft&&S.pid!==id) confirmModal("Discard unsaved selections?","You have unsaved milestone selections for this project.","Discard and switch",async()=>{ S.draft=null; go(); }); else go();
+}
+function renderSide(){
+  $("#meAv").textContent=initials(S.user.name); $("#meName").textContent=S.user.name; $("#meUser").textContent="@"+S.user.username;
+  $("#navProjects").classList.toggle("on",S.view==="home");
+  const na=$("#navAdmin"); na.hidden=!S.user.isAdmin; na.classList.toggle("on",S.view==="admin");
+  const ac=$("#admCount"); ac.hidden=!S.user.pendingCount; ac.textContent=S.user.pendingCount||"";
+  const recent=[...S.projects].sort((a,b)=>(b.updatedAt||b.createdAt||"").localeCompare(a.updatedAt||a.createdAt||"")).slice(0,8);
+  const box=$("#sideProjects");
+  box.innerHTML=recent.length?recent.map(p=>`<button class="side-proj ${S.view==="project"&&p.id===S.pid?"on":""}" data-open="${esc(p.id)}" title="${esc(p.name)}">${esc(p.name)}</button>`).join(""):`<div class="hint" style="padding:0 10px">No projects yet</div>`;
+  box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
+  $("#storeNote").textContent=S.user.isAdmin?"Administrator":"";
+}
+function renderBanner(){
+  const b=$("#banner"); const msgs=[];
+  if(S.store && !S.store.shared) msgs.push("Saved in this browser only. Open this page from its claude.ai link while signed in to share projects with the team.");
+  if(S.readOnly&&S.view==="project") msgs.push("You have Viewer access to this project. Ask a project owner for Editor access to upload schedules or change selections.");
+  b.innerHTML=msgs.map(m=>`<div class="banner" style="padding-left:32px">${esc(m)}</div>`).join("");
+}
+function renderHome(){
+  $("#pageHead").innerHTML=`<div class="grow"><h1>Projects</h1></div>
+    <button class="btn plain" id="hSample">${ICONS.flask}Sample</button>
+    <button class="btn navy" id="hNew">${ICONS.plus}New project</button>`;
+  $("#hSample").onclick=loadDemo; $("#hNew").onclick=newProject;
+  const m=$("#main");
+  if(!S.projects.length){
+    m.innerHTML=`<div class="hero"><h2>Stelic Milestone Center</h2>
+      <p class="lead">Upload a P6 schedule, pick the milestones the project wants tracked, and every later update refreshes them on the dashboard automatically.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span>${ICONS.s1}<b>Create the project</b><span>Then open it and upload its P6 export (.xer), or an activity export in .xlsx or .csv.</span></div>
+        <div class="step"><span class="n">2</span>${ICONS.s2}<b>Select what to track</b><span>Start and Finish Milestones, plus any activity you want treated as a milestone.</span></div>
+        <div class="step"><span class="n">3</span>${ICONS.s3}<b>Upload updates</b><span>Saved selections carry over and are compared with the approved baseline.</span></div>
+      </div>
+      <button class="btn navy" id="hNew2">${ICONS.plus}New project</button> <button class="btn" id="hSample2" style="border-radius:8px;display:inline-flex;align-items:center;gap:6px">${ICONS.flask}Try it with sample data</button>
+      <div class="hint" style="margin-top:14px">You see the projects you create or are added to. ${S.user.isAdmin?"As an administrator you also see every project.":"A project owner can add you to theirs."}</div></div>`;
+    $("#hNew2").onclick=newProject; $("#hSample2").onclick=loadDemo; return;
+  }
+  const q=S.search.trim().toLowerCase();
+  const list=[...S.projects].filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||"").toLowerCase().includes(q))
+    .sort((a,b)=>(b.updatedAt||b.createdAt||"").localeCompare(a.updatedAt||a.createdAt||""));
+  m.innerHTML=`<div class="plist"><h3>${S.user.isAdmin?"All projects":"Your projects"}${q?` matching "${esc(S.search)}"`:""}</h3><div class="pcard">
+    ${list.length?list.map(p=>{ const n=Object.keys(p.selections||{}).length, nA=Object.values(p.selections||{}).filter(v=>v.type==="A").length;
+      return `<div class="prow" data-open="${esc(p.id)}">${ICONS.cal}
+        <div class="nm"><b>${esc(p.name)}</b><span>${p.code?`P6 ${esc(p.code)} · `:""}${p.uploadCount!=null?`${p.uploadCount} upload${p.uploadCount===1?"":"s"}`:"Uploads not counted yet"}</span></div>
+        <div class="meta"><b>${p.latestDataDate?fmtD(p.latestDataDate):"None"}</b><span>Latest data date</span></div>
+        <div class="meta"><b>${n}</b><span>Tracked${nA?`, ${nA} activities`:""}</span></div>
+        <div class="meta"><b>${esc(p.updatedBy||p.createdBy||"Unknown")}</b><span>Last change ${esc(ago(p.updatedAt||p.createdAt))}</span></div>
+        <div class="meta"><span class="role role-${esc(p.myRole||"viewer")}">${esc(ROLE_LABEL[p.myRole]||"Viewer")}</span><span>${p.memberCount||1} member${(p.memberCount||1)===1?"":"s"}</span></div>
+        ${ICONS.chev}</div>`; }).join("")
+    :`<div style="padding:24px;text-align:center" class="muted">No projects match the search.</div>`}
+  </div></div>`;
+  m.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openProject(r.dataset.open));
+}
+function newProject(){
+  if(S.readOnly){ toast("You have view access only."); return; }
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><form class="modal" id="npForm"><h3>New project</h3>
+    <div class="field"><label class="l" for="npName">Project name</label><input type="text" id="npName" required placeholder="For example: ATL07 Data Center"></div>
+    <div class="field"><label class="l" for="npCode">P6 project ID (optional)</label><input type="text" id="npCode" placeholder="For example: ATL07_M_BL0-2">
+      <div class="hint" style="margin-top:4px">Used to warn you if a schedule from a different P6 project is uploaded here. Filled in from the first XER if left blank.</div></div>
+    <div id="npErr"></div>
+    <div class="row"><button type="button" class="btn" id="npCancel">Cancel</button><button type="submit" class="btn primary" id="npOk">Create project</button></div></form></div>`;
+  $("#npCancel").onclick=closeModal;
+  setTimeout(()=>$("#npName").focus(),0);
+  $("#npForm").onsubmit=async e=>{
+    e.preventDefault();
+    const name=$("#npName").value.trim(), code=$("#npCode").value.trim();
+    if(!name){ $("#npErr").innerHTML=`<div class="err">Enter a project name.</div>`; return; }
+    if(S.projects.some(p=>p.name.toLowerCase()===name.toLowerCase())){ $("#npErr").innerHTML=`<div class="err">A project with this name already exists. Open it from the Projects list, or use another name.</div>`; return; }
+    let id=safeId(code||name); while(S.projects.some(x=>x.id===id)) id=safeId((code||name)+"-"+rid());
+    const p={id,name,code,selections:{},acks:{},baselineUploadId:null,createdAt:new Date().toISOString(),createdBy:S.user?S.user.username:"",uploadCount:0,latestDataDate:null};
+    $("#npOk").disabled=true;
+    try{ await S.store.saveProject(stamp(p)); }catch(ex){ $("#npErr").innerHTML=`<div class="err">Could not create the project: ${esc(ex.message||ex)}</div>`; $("#npOk").disabled=false; return; }
+    if(!S.projects.some(x=>x.id===id)) S.projects=[...S.projects,p];
+    closeModal(); openProject(id,"configure");
+    toast(`Project created. Upload its P6 schedule to begin.`);
+  };
+}
+function renderProject(){
+  const p=proj(); const m=$("#main");
+  const c=S.uploadsFor===S.pid?ctx():null;
+  const flags=c?computeFlags(c):[]; const open=flags.filter(f=>!f.acked).length;
+  $("#pageHead").innerHTML=`<div class="grow"><div class="crumb"><a id="crumbHome">Projects</a> › ${esc(p.name)}</div><h1>${esc(p.name)}</h1></div>
+    <span class="hint">${p.updatedBy?`Last change by <b>${esc(p.updatedBy)}</b> ${esc(ago(p.updatedAt))}`:""}</span>
+    <span class="role role-${esc(S.role)}" title="Your access to this project">${esc(ROLE_LABEL[S.role]||"Viewer")}</span>
+    ${S.readOnly?"":`<button class="btn navy" id="pUpload">${ICONS.upload}Upload Schedule</button>`}`;
+  $("#crumbHome").onclick=goHome;
+  const pu=$("#pUpload"); if(pu) pu.onclick=()=>{ if(S.readOnly){ toast("You have view access only."); return; } $("#fileIn").click(); };
+  const pills=`<nav class="pills">
+    <a href="#configure" class="${S.tab==="configure"?"on":""}">Milestone Configuration${open?`<span class="count" title="Selected items needing review">${open}</span>`:""}</a>
+    <a href="#dashboard" class="${S.tab==="dashboard"?"on":""}">Dashboard Feed</a>
+    <a href="#uploads" class="${S.tab==="uploads"?"on":""}">Schedule Uploads</a>
+    <a href="#team" class="${S.tab==="team"?"on":""}">Team &amp; Activity</a></nav>`;
+  m.classList.toggle("ro",!!S.readOnly);
+  if(S.tab==="team"){ m.innerHTML=pills+`<div id="teamBox"><p class="muted">Loading the team</p></div>`; renderTeam(p); return; }
+  if(!c){ m.innerHTML=pills+`<div class="empty"><p class="muted">Loading schedule uploads</p></div>`; return; }
+  m.classList.toggle("ro",!!S.readOnly);
+  const tw0=m.querySelector(".tablewrap"), keepTop=tw0?tw0.scrollTop:0, winY=window.scrollY;
+  m.innerHTML=pills+summaryHTML(c,flags)+(S.tab==="configure"?configHTML(c,flags):S.tab==="dashboard"?dashHTML(c,flags):uploadsHTML(c));
+  if(S.tab==="configure") wireConfig(c,flags); else if(S.tab==="dashboard") wireDash(c); else wireUploads(c);
+  const tw1=m.querySelector(".tablewrap"); if(tw1&&keepTop) tw1.scrollTop=keepTop; if(winY) window.scrollTo(0,winY);
+}
+function summaryHTML(c,flags){
+  const open=flags.filter(f=>!f.acked).length;
+  const cur=S.draft||savedMap(c);
+  const nAct=[...cur.values()].filter(v=>v).length;
+  const nActsAvail=c.L.acts?c.L.acts.size:(c.latest&&c.latest.actCount)||0;
+  return `<div class="summary">
+    <div class="card stat"><div class="lbl">Latest schedule</div><div class="val" style="font-size:15px;word-break:break-all">${c.latest?esc(c.latest.fileName):"None yet"}</div><div class="sub">${c.latest?`Uploaded${c.latest.uploadedBy?` by ${esc(c.latest.uploadedBy)}`:""} ${esc(ago(c.latest.uploadedAt))}`:"Upload a schedule to begin"}</div></div>
+    <div class="card stat"><div class="lbl">Schedule data date</div><div class="val">${c.latest&&c.latest.dataDate?fmtD(c.latest.dataDate):"Not set"}</div><div class="sub">${c.ups.length} upload${c.ups.length===1?"":"s"} on file</div></div>
+    <div class="card stat"><div class="lbl">Milestones extracted</div><div class="val">${c.latest?c.latest.milestones.length:0}</div><div class="sub">${c.latest?`${c.latest.msRule==="wbs"?"From the Milestones WBS":`By P6 activity type (uploaded before the WBS rule)`}${nActsAvail?`, plus ${nActsAvail} other activities`:""}`:""}</div></div>
+    <div class="card stat"><div class="lbl">Selected for tracking</div><div class="val">${cur.size}</div><div class="sub">${nAct?`${cur.size-nAct} milestones, ${nAct} activities. `:""}${S.draft?"Includes unsaved changes":"Saved to project"}</div></div>
+    <div class="card stat"><div class="lbl">Needs review</div><div class="val" style="color:${open?"var(--critical)":"inherit"}">${open}</div><div class="sub">${open?"Selected items not matched":"All selections matched"}</div></div>
+  </div>`;
+}
+
+/* ---------- Configuration tab ---------- */
+/* Selection maps: code -> "" for a milestone, or "S" / "F" for an activity tracked on its start or finish */
+function savedMap(c){ const m=new Map(); for(const [k,v] of Object.entries(c.sel)) m.set(k,v.type==="A"?basisOf(v):""); return m; }
+function configHTML(c,flags){
+  if(!c.latest) return `<div class="card empty"><h2>Upload this project's P6 schedule</h2><p>Start and Finish Milestones are extracted automatically. You then pick what to track, and every later upload refreshes those items.</p>
+    <div class="dropzone" id="drop"><b>Drop the schedule files here</b> or click to browse<div class="hint" style="margin-top:6px">P6 XER (preferred), or a P6 activity export in .xlsx or .csv. Select several files to upload all past updates at once.</div></div></div>`;
+  const editing=S.editing||!!S.draft||!Object.keys(c.sel).length;
+  const tree=S.cfgView==="tree";
+  const wbsSrc=[...c.latest.milestones]; if(S.f.all&&c.L.acts) wbsSrc.push(...c.L.acts.values());
+  for(const v of Object.values(c.sel)) wbsSrc.push({w:v.wbs,wn:v.wbsn,wp:v.wbsp});
+  const WL=wbsLabels(wbsSrc); S._wl=WL;
+  const wbsList=[...WL.keys()].sort((a,b)=>WL.get(a).localeCompare(WL.get(b)));
+  const nOpen=flags.filter(f=>!f.acked).length;
+  const flagsHTML=flags.length?`<div class="flags"><h3>${nOpen} selected item${nOpen===1?"":"s"} need review</h3>
+    <p>These were selected for tracking but could not be matched by Activity ID in the ${fmtD(c.latest.dataDate)} schedule. Nothing has been removed or re-matched automatically.</p>
+    ${flags.map(f=>`<div class="flag-row"><div class="what"><b>${esc(f.code)}</b> ${esc(f.info.name)}<br><span class="muted">${
+      f.kind==="idchange"?`Possible Activity ID change: same name found as <b>${esc(f.sugg.c)}</b> (${f.sugg.t==="S"?"Start Milestone":f.sugg.t==="F"?"Finish Milestone":"Activity"}, ${fmtD(f.sugg.d)})`:
+      f.kind==="notms"?"Activity ID still exists but is no longer a milestone in this schedule":"Activity ID not found in this schedule (deleted or renumbered)"}</span>${f.acked?`<span class="badge ack">Reviewed, kept</span>`:""}</div>
+      <div>${f.kind==="idchange"?`<button class="btn small primary" data-accept="${esc(f.code)}" data-to="${esc(f.sugg.c)}">Accept match</button> `:""}
+      ${f.acked?"":`<button class="btn small" data-keep="${esc(f.code)}">Keep tracking</button> `}<button class="btn small danger" data-untrack="${esc(f.code)}">Stop tracking</button></div></div>`).join("")}
+  </div>`:"";
+  const actNote=!(S.f.all||S.cfgView==="tree")?"":!c.L.hasActs?`<div class="warn">The current schedule upload has no activity data stored. Upload the schedule again to list its other activities.</div>`
+    :c.L.pending?`<div class="hint" style="margin-bottom:8px">Loading activities from the schedule</div>`:"";
+  if(!editing){
+    const nA=Object.values(c.sel).filter(v=>v.type==="A").length;
+    return flagsHTML+`<div class="section-title"><div><h2>Tracked items (${Object.keys(c.sel).length})</h2><div class="hint">${Object.keys(c.sel).length-nA} milestones${nA?`, ${nA} activities`:""}. These are refreshed from every schedule upload.</div></div>
+      <button class="btn navy" id="editSel">Edit selections</button></div>
+    <div class="toolbar"><input type="search" id="q" placeholder="Search tracked items" value="${esc(S.f.q)}">
+      <select id="fType"><option value="">All types</option><option value="S" ${S.f.type==="S"?"selected":""}>Start Milestones</option><option value="F" ${S.f.type==="F"?"selected":""}>Finish Milestones</option><option value="A" ${S.f.type==="A"?"selected":""}>Activities</option></select>
+      <select id="fWbs"><option value="">All WBS</option>${wbsList.map(w=>`<option value="${esc(w)}" ${S.f.wbs===w?"selected":""}>${esc(WL.get(w))}</option>`).join("")}</select><span class="sep"></span></div>
+    <div class="tablewrap"><table class="grid" id="cfgTable"><thead><tr>${th("c","Activity ID")}${th("n","Name")}${th("t","Type")}${th("wl","WBS")}${th("d","Current Date")}</tr></thead><tbody id="cfgBody"></tbody></table></div>
+    <div class="hint" id="cfgCount" style="margin-top:8px"></div>`;
+  }
+  return flagsHTML+`<div class="editbar"><div style="flex:1;min-width:260px"><b>Editing tracked items.</b> Check or uncheck milestones and activities, then save. Changes apply to the project as a whole: dates for anything you add back are read from every stored upload, so no history is lost.</div>
+    ${S.draft?`<span class="dirty">Unsaved changes</span>`:""}
+    ${Object.keys(c.sel).length?`<button class="btn" id="discard">Cancel</button>`:""}
+    <button class="btn primary" id="save" ${S.draft&&!S.readOnly?"":"disabled"}>Save Configuration</button></div>
+  <div class="toolbar">
+    <div class="seg" title="How to show the schedule while selecting"><button class="${tree?"on":""}" data-cv="tree">WBS tree</button><button class="${tree?"":"on"}" data-cv="list">List</button></div>
+    <input type="search" id="q" placeholder="Search Activity ID or name" value="${esc(S.f.q)}">
+    <select id="fType"><option value="">All types</option><option value="S" ${S.f.type==="S"?"selected":""}>Start Milestones</option><option value="F" ${S.f.type==="F"?"selected":""}>Finish Milestones</option><option value="W" ${S.f.type==="W"?"selected":""}>Non-milestone activities in Milestones WBS</option>${S.f.all||tree?`<option value="A" ${S.f.type==="A"?"selected":""}>Other activities</option>`:""}</select>
+    ${tree?"":`<select id="fWbs"><option value="">All WBS</option>${wbsList.map(w=>`<option value="${esc(w)}" ${S.f.wbs===w?"selected":""}>${esc(WL.get(w))}</option>`).join("")}</select>
+`}
+    <select id="fShow"><option value="">Show all</option><option value="sel" ${S.f.show==="sel"?"selected":""}>Selected only</option><option value="unsel" ${S.f.show==="unsel"?"selected":""}>Not selected</option><option value="new" ${S.f.show==="new"?"selected":""}>New this update</option></select>
+    ${tree?`<button class="btn" id="tExp">Expand all</button><button class="btn" id="tCol">Collapse all</button>`
+      :`<label class="switch" title="List every activity in the schedule, not only milestones"><input type="checkbox" id="fAll" ${S.f.all?"checked":""}><span class="track"></span>Include all activities</label>`}
+    <button class="btn" id="selAll">Select All</button><button class="btn" id="clrAll">Clear All</button>
+
+  </div>${actNote}
+  <div class="tablewrap"><table class="grid" id="cfgTable"><thead><tr>
+    ${tree?`<th style="width:54px">Track</th><th>WBS / Activity ID</th>${th("n","Name")}${th("t","Type")}${th("d","Current Date")}`
+      :`<th style="width:54px">Track</th>${th("c","Activity ID")}${th("n","Name")}${th("t","Type")}${th("wl","WBS")}${th("d","Current Date")}`}
+  </tr></thead><tbody id="cfgBody"></tbody></table></div>
+  <div class="hint" id="cfgCount" style="margin-top:8px"></div>`;
+}
+function th(k,label){ const on=S.sort.k===k; return `<th class="sortable" data-sort="${k}">${label}${on?(S.sort.dir>0?" &#9650;":" &#9660;"):""}</th>`; }
+const ROW_CAP=1000;
+function configRows(c){
+  const chosen=S.draft||savedMap(c);
+  const editing=S.editing||!!S.draft||!Object.keys(c.sel).length;
+  const inPrev=code=>c.P.ms.has(code)||(c.P.acts?c.P.acts.has(code):false);
+  const prevKnown=!!c.prev;
+  let rows=c.latest.milestones.map(m=>({...m,isNew:prevKnown&&!inPrev(m.c)&&!(c.sel[m.c]&&c.look(c.P,m.c)),missing:false}));
+  const seen=new Set(rows.map(r=>r.c));
+  if(c.L.acts){
+    for(const a of c.L.acts.values()){
+      if(seen.has(a.c)) continue;
+      const isChosen=chosen.has(a.c);
+      if((!(S.f.all||S.cfgView==="tree")||!editing)&&!isChosen) continue;
+      const pt=actPoint(a,chosen.get(a.c)||(a.mt==="S"?"S":"F"));
+      rows.push({...pt,isNew:prevKnown&&!!c.P.acts&&!inPrev(a.c),missing:false}); seen.add(a.c);
+    }
+  }
+  // selected items not found in the latest schedule (or still loading)
+  for(const [code,info] of Object.entries(c.sel)) if(!seen.has(code)&&!c.look(c.L,code)) rows.push({c:code,n:info.name,t:info.type,basis:info.type==="A"?basisOf(info):null,w:info.wbs||"",wn:info.wbsn||"",wp:info.wbsp||"",d:null,a:false,missing:!c.L.pending,loading:c.L.pending});
+  const WL=S._wl||new Map(); rows.forEach(r=>{ r.wl=WL.get(r.w)||r.wn||r.w||""; });
+  if(!editing) rows=rows.filter(r=>chosen.has(r.c));
+  const q=S.f.q.trim().toLowerCase();
+  rows=rows.filter(r=>(!q||r.c.toLowerCase().includes(q)||String(r.n).toLowerCase().includes(q))&&(!S.f.type||(S.f.type==="W"?r.via==="wbs":r.t===S.f.type))&&(!S.f.wbs||S.cfgView==="tree"&&editing||r.w===S.f.wbs)
+    &&(!editing||!S.f.show||(S.f.show==="sel"&&chosen.has(r.c))||(S.f.show==="unsel"&&!chosen.has(r.c))||(S.f.show==="new"&&r.isNew)));
+  const k=S.sort.k, dir=S.sort.dir;
+  rows.sort((a,b)=>{ const x=a[k]??"", y=b[k]??""; return (x<y?-1:x>y?1:0)*dir || a.c.localeCompare(b.c); });
+  return {rows,chosen};
+}
+function typeCell(r,chosen){
+  if(r.t==="S") return `<span class="badge type-s" style="margin-left:0">Start</span>`;
+  if(r.t==="F") return `<span class="badge type-f" style="margin-left:0">Finish</span>${r.via==="wbs"?`<span class="badge ack" title="A task under a Milestones WBS, tracked on its finish date">via WBS</span>`:""}`;
+  const b=chosen.get(r.c)||r.basis||"F";
+  const lbl=r.mt?`${r.mt==="S"?"Start":"Finish"} Milestone`:"Activity";
+  const tip=r.mt?` title="P6 milestone type, but outside the Milestones WBS"`:"";
+  if(!S._ed) return `<span class="badge type-a" style="margin-left:0"${tip}>${r.mt?lbl+" (outside WBS)":"Activity "+(b==="S"?"start":"finish")}</span>`;
+  return `<span class="badge type-a" style="margin-left:0"${tip}>${lbl}${r.mt?" (outside WBS)":""}</span>${chosen.has(r.c)?`<select class="basis" data-basis="${esc(r.c)}" ${S.readOnly?"disabled":""} title="Which date of this activity to track"><option value="F" ${b==="F"?"selected":""}>Track finish</option><option value="S" ${b==="S"?"selected":""}>Track start</option></select>`:""}`;
+}
+const NODE_CAP=300; // activities listed per WBS before "Show more"
+const CHEV_R=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4a4a46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+const CHEV_D=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4a4a46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+function buildTree(rows,chosen){
+  const root={key:"",children:new Map(),items:[],depth:-1}, nodes=new Map();
+  for(const r of rows){
+    const segs=r.w?String(r.w).split("."):["(No WBS)"];
+    let names=r.wp?String(r.wp).split(" > "):null; if(names&&names.length!==segs.length) names=null;
+    let seqs=r.ws?String(r.ws).split("."):null; if(seqs&&seqs.length!==segs.length) seqs=null;
+    let par=root;
+    for(let i=0;i<segs.length;i++){
+      const key=segs.slice(0,i+1).join(".");
+      let n=par.children.get(key);
+      if(!n){ n={key,depth:i,code:segs[i],name:names?names[i]:(i===segs.length-1&&r.wn?r.wn:segs[i]),sk:seqs?seqs[i]:null,children:new Map(),items:[]}; par.children.set(key,n); nodes.set(key,n); }
+      else if(!n.sk&&seqs) n.sk=seqs[i];
+      par=n;
+    }
+    par.items.push(r);
+  }
+  const tally=n=>{ let t=n.items.length, sel=n.items.filter(r=>chosen.has(r.c)).length, hasMs=n.items.some(r=>r.t!=="A"||chosen.has(r.c)); for(const ch of n.children.values()){ tally(ch); t+=ch.total; sel+=ch.sel; hasMs=hasMs||ch.hasMs; } n.total=t; n.sel=sel; n.hasMs=hasMs; };
+  tally(root);
+  const kids=n=>[...n.children.values()].sort((a,b)=>(a.sk&&b.sk?a.sk.localeCompare(b.sk):0)||a.code.localeCompare(b.code));
+  return {root,nodes,kids};
+}
+function treeItems(n,kids){ const out=[...n.items]; for(const ch of kids(n)) out.push(...treeItems(ch,kids)); return out; }
+function drawTree(c){
+  const {rows,chosen}=configRows(c);
+  const flagged=new Set(computeFlags(c).map(f=>f.code));
+  const T=buildTree(rows,chosen); S._tree=T; S._ed=true;
+  const force=!!(S.f.q.trim()||S.f.type||S.f.show);
+  // default: open the branches that hold milestones or tracked items; everything else starts collapsed
+  const isOpen=n=>force||(S.treeOpen?S.treeOpen.has(n.key):n.hasMs);
+  const out=[];
+  S.nodeMore=S.nodeMore||{};
+  const walk=n=>{ for(const ch of T.kids(n)){ out.push({node:ch}); if(isOpen(ch)){
+    const lim=S.nodeMore[ch.key]||NODE_CAP; ch.items.slice(0,lim).forEach(r=>out.push({r,depth:ch.depth+1}));
+    if(ch.items.length>lim) out.push({more:ch.key,rest:ch.items.length-lim,depth:ch.depth+1});
+    walk(ch); } } };
+  walk(T.root);
+  const shown=out;
+  const html=shown.map(o=>{
+    if(o.node){ const n=o.node, open=isOpen(n);
+      return `<tr class="trow d${Math.min(n.depth,3)}"><td><input type="checkbox" data-node="${esc(n.key)}" ${n.total&&n.sel===n.total?"checked":""} ${S.readOnly||!n.total?"disabled":""} aria-label="Select all in ${esc(n.name)}"></td>
+        <td colspan="2" style="padding-left:${8+n.depth*20}px"><button class="tog" data-tog="${esc(n.key)}" aria-label="${open?"Collapse":"Expand"}">${open?CHEV_D:CHEV_R}</button><b>${esc(n.name)}</b>${n.name!==n.code?`<span class="wcode">${esc(n.code)}</span>`:""}</td>
+        <td colspan="2" class="tcount">${n.sel?`<b>${n.sel}</b> of `:""}${n.total} ${n.total===1?"activity":"activities"}${n.sel?" selected":""}</td></tr>`; }
+    if(o.more) return `<tr class="morerow"><td></td><td colspan="4" style="padding-left:${30+o.depth*20}px"><button class="btn small" data-more="${esc(o.more)}">Show ${Math.min(NODE_CAP,o.rest)} more</button> <span class="hint">${o.rest} more in this WBS. Search to find a specific activity.</span></td></tr>`;
+    const r=o.r;
+    return `<tr class="${chosen.has(r.c)?"sel":""}"><td><input type="checkbox" data-code="${esc(r.c)}" data-kind="${r.t==="A"?"A":"M"}" ${chosen.has(r.c)?"checked":""} ${S.readOnly?"disabled":""} aria-label="Track ${esc(r.c)}"></td>
+      <td class="mono" style="padding-left:${30+o.depth*20}px">${esc(r.c)}</td>
+      <td>${esc(r.n)}${r.isNew?`<span class="badge new">NEW</span>`:""}${r.missing||flagged.has(r.c)?`<span class="badge flag">NOT MATCHED</span>`:""}</td>
+      <td>${typeCell(r,chosen)}</td>
+      <td class="mono">${r.loading?`<span class="muted">Loading</span>`:r.missing?`<span class="muted">Not in latest</span>`:esc(fmtD(r.d))}${r.a?`<span class="badge act" title="Actual date">A</span>`:""}</td></tr>`;
+  }).join("");
+  $("#cfgBody").innerHTML=html||`<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Nothing matches the current search and filters.</td></tr>`;
+  $("#cfgBody").querySelectorAll("input[data-node]").forEach(el=>{ const n=T.nodes.get(el.dataset.node); el.indeterminate=!!(n&&n.sel>0&&n.sel<n.total); });
+  $("#cfgCount").textContent=`${rows.length} activities in ${T.nodes.size} WBS elements${force?" match the search and filters":""}. ${chosen.size} selected.`;
+  return rows;
+}
+function drawConfigBody(c){
+  if(S.cfgView==="tree"&&(S.editing||!!S.draft||!Object.keys(c.sel).length)) return drawTree(c);
+  const {rows,chosen}=configRows(c);
+  const flagged=new Set(computeFlags(c).map(f=>f.code));
+  const shown=rows.slice(0,ROW_CAP);
+  const editing=S.editing||!!S.draft||!Object.keys(c.sel).length; S._ed=editing;
+  $("#cfgBody").innerHTML=shown.length?shown.map(r=>`<tr class="${editing&&chosen.has(r.c)?"sel":""}">
+    ${editing?"":"<!--"}<td><input type="checkbox" data-code="${esc(r.c)}" data-kind="${r.t==="A"?"A":"M"}" ${chosen.has(r.c)?"checked":""} ${S.readOnly?"disabled":""} aria-label="Track ${esc(r.c)}"></td>${editing?"":"-->"}
+    <td class="mono">${esc(r.c)}</td>
+    <td>${esc(r.n)}${r.isNew?`<span class="badge new">NEW</span>`:""}${r.missing||flagged.has(r.c)?`<span class="badge flag">NOT MATCHED</span>`:""}</td>
+    <td>${typeCell(r,chosen)}</td>
+    <td class="wbs" title="${esc((r.wp?r.wp+"\n":"")+(r.w?"WBS code: "+r.w:""))}">${esc(r.wl)}</td>
+    <td class="mono">${r.loading?`<span class="muted">Loading</span>`:r.missing?`<span class="muted">Not in latest</span>`:esc(fmtD(r.d))}${r.a?`<span class="badge act" title="Actual date">A</span>`:""}${r.t==="A"&&!r.mt&&!r.missing&&!r.loading?`<div class="muted" style="font-size:11px">${r.basis==="S"?"Finish "+esc(fmtD(r.ef)):"Start "+esc(fmtD(r.es))}</div>`:""}</td></tr>`).join("")
+    :`<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Nothing matches the current search and filters.</td></tr>`;
+  if(!editing){ $("#cfgCount").textContent=`Showing ${shown.length} of ${chosen.size} tracked items.`; return rows; }
+  const nActs=c.L.acts?c.L.acts.size:0;
+  $("#cfgCount").textContent=`Showing ${shown.length}${rows.length>ROW_CAP?` of ${rows.length} rows (narrow with search or filters to see the rest)`:" rows"}. ${c.latest.milestones.length} milestones${S.f.all&&nActs?` and ${nActs} other activities`:""} in the latest schedule, ${chosen.size} selected.`;
+  return rows;
+}
+function setDraft(c,map){
+  const saved=savedMap(c);
+  const same=map.size===saved.size&&[...map].every(([k,v])=>saved.has(k)&&saved.get(k)===v);
+  S.draft=same?null:map; S.savedFlash=false;
+}
+function wireConfig(c){
+  if(!c.latest){ const d=$("#drop"); if(d){ d.onclick=()=>$("#fileIn").click(); d.ondragover=e=>{e.preventDefault(); d.classList.add("over");}; d.ondragleave=()=>d.classList.remove("over"); } return; }
+  let rows=drawConfigBody(c);
+  const eb=$("#editSel"); if(eb) eb.onclick=()=>{ if(S.readOnly){ toast("You have view access only."); return; } S.editing=true; S.f.q=""; render(); };
+  document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>acceptMatch(c,b.dataset.accept,b.dataset.to));
+  document.querySelectorAll("[data-keep]").forEach(b=>b.onclick=()=>keepTracking(c,b.dataset.keep));
+  document.querySelectorAll("[data-untrack]").forEach(b=>b.onclick=()=>untrack(c,b.dataset.untrack));
+  document.querySelectorAll("#cfgTable th[data-sort]").forEach(h=>h.onclick=()=>{ const k=h.dataset.sort; S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:1}; render(); });
+  $("#q").oninput=e=>{ S.f.q=e.target.value; rows=drawConfigBody(c); };
+  $("#fType").onchange=e=>{S.f.type=e.target.value; rows=drawConfigBody(c);};
+  const fw=$("#fWbs"); if(fw) fw.onchange=e=>{S.f.wbs=e.target.value; rows=drawConfigBody(c);};
+  if(!$("#save")) return; // view mode ends here
+  $("#fShow").onchange=e=>{S.f.show=e.target.value; rows=drawConfigBody(c);};
+  const fa=$("#fAll"); if(fa) fa.onchange=e=>{ S.f.all=e.target.checked; if(!S.f.all&&S.f.type==="A") S.f.type=""; render(); };
+  document.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ S.cfgView=b.dataset.cv; S.f.wbs=""; try{ localStorage.setItem("stelic-mc-cfgview",S.cfgView); }catch(e){} render(); });
+  const allKeys=()=>S._tree?[...S._tree.nodes.keys()]:[];
+  const te=$("#tExp"); if(te) te.onclick=()=>{ S.treeOpen=new Set(allKeys()); rows=drawConfigBody(c); };
+  const tc=$("#tCol"); if(tc) tc.onclick=()=>{ S.treeOpen=new Set(); rows=drawConfigBody(c); };
+  $("#cfgBody").onclick=e=>{
+    const mo=e.target.closest("[data-more]"); if(mo){ S.nodeMore[mo.dataset.more]=(S.nodeMore[mo.dataset.more]||NODE_CAP)+NODE_CAP; rows=drawConfigBody(c); return; }
+    const t=e.target.closest("[data-tog]"); if(!t||!S._tree) return;
+    if(!S.treeOpen) S.treeOpen=new Set([...S._tree.nodes.values()].filter(n=>n.hasMs).map(n=>n.key));
+    const k=t.dataset.tog; S.treeOpen.has(k)?S.treeOpen.delete(k):S.treeOpen.add(k);
+    rows=drawConfigBody(c);
+  };
+  $("#cfgBody").onchange=e=>{
+    const nd=e.target.closest("input[data-node]");
+    if(nd&&S._tree){ const n=S._tree.nodes.get(nd.dataset.node); if(!n) return;
+      const m=new Map(S.draft||savedMap(c));
+      for(const r of treeItems(n,S._tree.kids)){ if(nd.checked){ if(!m.has(r.c)&&!r.missing) m.set(r.c,r.t==="A"?(r.mt==="S"?"S":"F"):""); } else m.delete(r.c); }
+      setDraft(c,m); render(); return; }
+    const bs=e.target.closest("select[data-basis]");
+    if(bs){ const m=new Map(S.draft||savedMap(c)); m.set(bs.dataset.basis,bs.value); setDraft(c,m); render(); return; }
+    const cb=e.target.closest("input[data-code]"); if(!cb) return;
+    const m=new Map(S.draft||savedMap(c));
+    if(cb.checked) m.set(cb.dataset.code,cb.dataset.kind==="A"?(c.L.acts&&c.L.acts.get(cb.dataset.code)?.mt==="S"?"S":"F"):""); else m.delete(cb.dataset.code);
+    setDraft(c,m); render();
+  };
+  const bulk=add=>{ if(S.readOnly) return; const m=new Map(S.draft||savedMap(c));
+    rows.forEach(r=>{ if(add){ if(!m.has(r.c)&&!r.missing) m.set(r.c,r.t==="A"?(r.mt==="S"?"S":"F"):""); } else m.delete(r.c); }); setDraft(c,m); render(); };
+  $("#selAll").onclick=()=>bulk(true);
+  $("#clrAll").onclick=()=>bulk(false);
+  const d=$("#discard"); if(d) d.onclick=()=>{ S.draft=null; S.editing=false; S.f.all=false; S.f.show=""; S.f.q=""; if(S.f.type==="A") S.f.type=""; render(); };
+  $("#save").onclick=()=>saveConfig(c);
+}
+function stamp(p){ if(S.user){ p.updatedBy=S.user.username; } p.updatedAt=new Date().toISOString(); return p; }
+async function writeProject(p,okMsg){
+  try{ await S.store.saveProject(stamp(p)); if(okMsg) toast(okMsg); return true; }
+  catch(e){ if(e&&e.code==="invalid_argument"&&S.store.shared){ S.readOnly=true; render(); toast("This view cannot save changes. Ask for Contributor access."); } else toast("Save failed: "+(e&&e.message||e)); return false; }
+}
+function findLatest(c,code,basis){ if(c.L.ms.has(code)) return c.L.ms.get(code); if(c.L.acts&&c.L.acts.has(code)) return actPoint(c.L.acts.get(code),basis||"F"); return null; }
+function selFromPoint(m,base){ return {...base,name:m.n,type:m.t,wbs:m.w,wbsn:m.wn||"",wbsp:m.wp||"",...(m.t==="A"?{basis:m.basis}:{})}; }
+async function saveConfig(c){
+  if(!S.draft) return;
+  const p=structuredClone(c.p); const old=p.selections||{}; const next={};
+  for(const [code,basis] of S.draft){
+    const info=old[code]?{...old[code]}:{since:todayISO(),aliases:[]};
+    if(basis) info.basis=basis; else delete info.basis;
+    const m=c.look(c.L,code,info);
+    next[code]=m?selFromPoint(m,info):{...info,name:info.name||code,type:info.type||(basis?"A":""),wbs:info.wbs||""};
+  }
+  p.selections=next; p.updatedAt=new Date().toISOString();
+  const acks=p.acks||{}; for(const k of Object.keys(acks)) if(!next[k]) delete acks[k]; p.acks=acks;
+  const bytes=new Blob([JSON.stringify(p)]).size;
+  if(bytes>240000){ toast(`Not saved: ${Object.keys(next).length} items is more than one project can store. Clear some selections and save again.`,8000); return; }
+  const nA=Object.values(next).filter(v=>v.type==="A").length;
+  if(await writeProject(p,`Configuration saved. ${Object.keys(next).length} items are now tracked on the dashboard${nA?` (${nA} activities)`:""}.`)){ S.draft=null; S.editing=false; S.f.all=false; S.f.show=""; S.f.q=""; S.savedFlash=true; render(); }
+}
+async function acceptMatch(c,from,to){
+  const p=structuredClone(c.p); const s=p.selections[from]; if(!s) return;
+  const m=findLatest(c,to,basisOf(s)); delete p.selections[from];
+  p.selections[to]=m?selFromPoint(m,{...s,aliases:[...new Set([...(s.aliases||[]),from])]}):{...s,aliases:[...new Set([...(s.aliases||[]),from])]};
+  if(p.acks) delete p.acks[from];
+  if(S.draft){ const v=S.draft.get(from); S.draft.delete(from); S.draft.set(to,m&&m.t==="A"?basisOf(s):(v??"")); }
+  await writeProject(p,`${from} is now tracked as ${to}. History from earlier uploads carries over.`);
+}
+async function keepTracking(c,code){ const p=structuredClone(c.p); p.acks={...(p.acks||{}),[code]:c.latest.id}; await writeProject(p,`${code} stays tracked and shows as not in the latest schedule.`); }
+async function untrack(c,code){ const p=structuredClone(c.p); delete p.selections[code]; if(p.acks) delete p.acks[code]; if(S.draft) S.draft.delete(code); await writeProject(p,`${code} removed from tracked items.`); }
+
+/* ---------- Dashboard tab ---------- */
+function dashHTML(c,flags){
+  const rows=dashRows(c);
+  if(!rows.length) return `<div class="card empty"><h2>No milestones selected yet</h2><p>Select milestones on the Milestone Configuration page and save. They appear here automatically.</p><a class="btn primary" href="#configure">Go to Milestone Configuration</a></div>`;
+  const cnt=k=>rows.filter(r=>r.st.k===k).length;
+  const moved=rows.filter(r=>r.move!=null&&r.move!==0).length;
+  const kpi=(l,v,s,col)=>`<div class="card stat"><div class="lbl">${l}</div><div class="val" ${col?`style="color:${col}"`:""}>${v}</div><div class="sub">${s}</div></div>`;
+  const dv=["gantt","trend","table"].includes(S.dview)?S.dview:"gantt", gantt=dv==="gantt";
+  const legendS=k=>`<span>${ICON[k]}${{complete:"Complete",ontrack:"On track",minor:"Slipped 1 to 14 d",major:"Slipped over 14 d",missing:"Not in latest",nobase:"No baseline"}[k]}</span>`;
+  return `<div class="section-title"><h2>Milestone tracking feed</h2><div style="display:flex;gap:8px;align-items:center">
+      <span class="hint">Baseline: ${c.baseline?`${esc(c.baseline.label||fmtD(c.baseline.dataDate))}`:`<a href="#uploads">not set</a>`} &middot; Previous update: ${c.prev?fmtD(c.prev.dataDate):"none"} &middot; Current: ${fmtD(c.latest&&c.latest.dataDate)}</span>
+      <button class="btn small" id="copyCsv">Copy as CSV</button></div></div>
+    <div class="kpis">
+      ${kpi("Tracked",rows.length,"Selected items")}
+      ${kpi("Complete",cnt("complete"),"Actual date recorded")}
+      ${kpi("On track or ahead",cnt("ontrack"),"Variance 0 or positive")}
+      ${kpi("Behind 1 to 14 days",cnt("minor"),"Variance -1 to -14")}
+      ${kpi("Behind over 14 days",cnt("major"),"Variance below -14",cnt("major")?"var(--critical)":"")}
+      ${kpi("Moved since last update",moved,c.prev?`Since ${fmtD(c.prev.dataDate)}`:"Needs two uploads")}
+    </div>
+    ${!c.baseline?`<div class="warn">No approved baseline is set, so variance cannot be calculated. Mark the approved baseline schedule on the Schedule Uploads page.</div>`:""}
+    <div class="card chart-card" style="padding:0;overflow:hidden">
+      <div class="chart-head" style="padding:14px 16px 10px;margin:0;border-bottom:1px solid var(--line);align-items:center">
+        <div><h3>${dv==="trend"?"Milestone trend":"Baseline vs current"}</h3><div class="sub">${dv==="trend"?`How each milestone's date has moved across all ${c.ups.length} schedule update${c.ups.length===1?"":"s"}.`:gantt?"Each row is a tracked item. The line runs from the baseline date to the current date.":"All tracked items with baseline, previous update and current dates."}</div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          ${gantt?`<label class="hint" style="display:flex;align-items:center;gap:6px">Group by <select id="gGroup" class="gsel"><option value="none" ${S.dgroup==="none"?"selected":""}>None</option><option value="wbs" ${S.dgroup==="wbs"?"selected":""}>WBS</option><option value="status" ${S.dgroup==="status"?"selected":""}>Status</option></select></label>`:""}
+          ${dv==="trend"?`<label class="hint" style="display:flex;align-items:center;gap:6px">Plot <span class="seg"><button class="${S.tmode!=="var"?"on":""}" data-tmode="date">Forecast date</button><button class="${S.tmode==="var"?"on":""}" data-tmode="var">Variance (days)</button></span></label>`:""}
+          <div class="seg" role="tablist"><button class="${dv==="gantt"?"on":""}" data-dview="gantt">Gantt</button><button class="${dv==="trend"?"on":""}" data-dview="trend">Trend</button><button class="${dv==="table"?"on":""}" data-dview="table">Table</button></div>
+        </div></div>
+      ${dv==="trend"?`<div id="trendBox"></div>`:gantt?`<div class="legend" style="padding:8px 16px;border-bottom:1px solid var(--line);background:#fbfbfa">
+          <span><svg width="16" height="16"><path d="M8 0.5L15.5 8 8 15.5 0.5 8z" fill="#8197b8"/></svg>Baseline</span>
+          <span><svg width="14" height="14"><path d="M7 1L13 7 7 13 1 7z" fill="#1f9d3a"/></svg>Current, on or ahead of baseline</span>
+          <span><svg width="14" height="14"><path d="M7 1L13 7 7 13 1 7z" fill="#d03b3b"/></svg>Current, behind baseline</span>
+          <span><svg width="14" height="14"><path d="M7 1L13 7 7 13 1 7z" fill="#24406f"/></svg>No baseline to compare</span>
+          <span><svg width="14" height="14"><path d="M7 1L13 7 7 13 1 7z" fill="#4a4a46"/><circle cx="7" cy="7" r="1.6" fill="#fff"/></svg>Dot = actual date</span>
+          <span><svg width="12" height="14"><line x1="6" y1="0" x2="6" y2="14" stroke="#0f2747" stroke-dasharray="3 2" stroke-width="1.5"/></svg>Data date</span>
+          <span class="hint">Variance: + ahead, - behind</span></div>
+        <div id="chart"></div>`
+      :`<div class="tablewrap" style="max-height:none;border-radius:0"><div class="hint" style="padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center">Click a row to see its variance and total float trend across updates.<button class="btn small" id="xAll">Expand all</button><button class="btn small" id="xNone">Collapse all</button></div><table class="grid" id="dashTable" style="border:0;border-radius:0"><thead><tr>
+      <th style="width:28px"></th>${dth("code","Activity ID")}${dth("name","Milestone / Activity")}${dth("bd","Baseline",1)}${dth("pd","Previous Update",1)}${dth("cd","Current",1)}${dth("vari","Variance vs Baseline (d)",1)}${dth("move","Movement (d)",1)}${dth("tf","Total Float (d)",1)}${dth("stk","Status")}
+    </tr></thead><tbody>${sortDash(rows).map(r=>{ const open=S.xopen&&S.xopen.has(r.key); return `<tr class="drow ${open?"open":""}" data-x="${esc(r.key)}">
+      <td class="car">${CHEV_R}</td>
+      <td class="mono">${esc(r.code)}</td><td>${esc(r.name)}${(r.cur?r.cur.t:r.type)==="A"?`<span class="badge type-a">Activity ${r.basis==="S"?"start":"finish"}</span>`:""}</td>
+      <td class="num mono">${r.base?esc(fmtD(r.base.d)):`<span class="muted">n/a</span>`}</td>
+      <td class="num mono">${r.prv?esc(fmtD(r.prv.d)):`<span class="muted">n/a</span>`}</td>
+      <td class="num mono">${r.cur?esc(fmtD(r.cur.d))+(r.cur.a?`<span class="badge act">A</span>`:""):`<span class="muted">n/a</span>`}</td>
+      <td class="num ${r.vari<0?"pos":r.vari>0?"neg":""}">${r.vari==null?`<span class="muted">n/a</span>`:sgn(r.vari)}</td>
+      <td class="num ${r.move<0?"pos":r.move>0?"neg":""}">${r.move==null?`<span class="muted">n/a</span>`:sgn(r.move)}</td>
+      <td class="num ${r.tf!=null&&r.tf<0?"pos":""}">${r.tf==null?`<span class="muted">n/a</span>`:sgn(r.tf)}</td>
+      <td><span class="status">${ICON[r.st.k]}${esc(r.st.label)}</span></td></tr>${open?`<tr class="xrow"><td colspan="10"><div class="xchart" data-key="${esc(r.key)}"></div></td></tr>`:""}`; }).join("")}</tbody></table></div>`}
+    </div>
+    <div class="note"><b>How this feed works.</b> This page shows what the project dashboard will receive. Positive variance means ahead of baseline (the current date is earlier); negative means behind. Movement works the same way against the previous update: positive pulled in, negative slipped. Variance is in calendar days. The reporting dashboard itself lives in Stelic's dashboard environment; this view exists to confirm the configuration is producing the right data.</div>`;
+}
+function dth(k,label,num){ const on=S.dsort.k===k; return `<th class="sortable ${num?"num":""}" data-dsort="${k}">${label}${on?(S.dsort.dir>0?" &#9650;":" &#9660;"):""}</th>`; }
+function sortDash(rows){
+  const k=S.dsort.k, dir=S.dsort.dir;
+  const val=r=>k==="tf"?r.tf:k==="bd"?r.base?.d:k==="pd"?r.prv?.d:k==="cd"||k==="d"?r.cur?.d:k==="stk"?["major","minor","missing","nobase","ontrack","complete"].indexOf(r.st.k):r[k];
+  return [...rows].sort((a,b)=>{ const x=val(a), y=val(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*dir; });
+}
+function wireDash(c){
+  const rows=dashRows(c); if(!rows.length) return;
+  document.querySelectorAll("[data-dsort]").forEach(h=>h.onclick=()=>{ const k=h.dataset.dsort; S.dsort=S.dsort.k===k?{k,dir:-S.dsort.dir}:{k,dir:1}; render(); });
+  document.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{ S.tmode=b.dataset.tmode; try{ localStorage.setItem("stelic-mc-tmode",S.tmode); }catch(e){} render(); });
+  document.querySelectorAll("[data-dview]").forEach(b=>b.onclick=()=>{ S.dview=b.dataset.dview; try{ localStorage.setItem("stelic-mc-dview",S.dview); }catch(e){} render(); });
+  const gg=$("#gGroup"); if(gg) gg.onchange=e=>{ S.dgroup=e.target.value; try{ localStorage.setItem("stelic-mc-dgroup",S.dgroup); }catch(e){} drawChart(c,rows); };
+  $("#copyCsv").onclick=async()=>{
+    const head=["Activity ID","Milestone","Type","WBS","WBS Code","Baseline","Previous Update","Current","Actual","Variance vs Baseline (days, + ahead / - behind)","Movement since Previous (days, + earlier / - later)","Total Float (days)","Status"];
+    const q=v=>{ v=v==null?"":String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; };
+    const lines=[head.join(",")].concat(sortDash(rows).map(r=>[r.code,r.name,(r.cur?r.cur.t:r.type)==="A"?`Activity (${r.basis==="S"?"start":"finish"})`:r.type==="S"?"Start Milestone":"Finish Milestone",r.wbsn||r.wbs,r.wbs,r.base?.d,r.prv?.d,r.cur?.d,r.cur?.a?"Y":"N",r.vari,r.move,r.tf,r.st.label].map(q).join(",")));
+    try{ await navigator.clipboard.writeText(lines.join("\n")); toast("Copied. Paste into Excel or the dashboard data source."); }catch(e){ toast("Copy was blocked by the browser."); }
+  };
+  drawChart(c,rows); drawTrend(c,rows);
+  const dt=$("#dashTable");
+  if(dt){ S.xopen=S.xopen||new Set();
+    dt.querySelector("tbody").onclick=e=>{ const tr=e.target.closest("tr.drow"); if(!tr) return; const k=tr.dataset.x; S.xopen.has(k)?S.xopen.delete(k):S.xopen.add(k); render(); };
+    $("#xAll").onclick=()=>{ S.xopen=new Set(rows.map(r=>r.key)); render(); };
+    $("#xNone").onclick=()=>{ S.xopen=new Set(); render(); };
+    drawRowTrends(c,rows); }
+}
+let resizeT; window.addEventListener("resize",()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(S.tab==="dashboard"){ const c=ctx(); if($("#chart")) drawChart(c,dashRows(c)); if($("#trend")) drawTrend(c,dashRows(c)); if($("#dashTable")) drawRowTrends(c,dashRows(c)); } },150); });
+const DAY=86400000;
+/* ---------- Milestone trend chart ---------- */
+const SERIES=["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#6250d6","#e34948"]; // fixed categorical order
+const TREND_MAX=8;
+function trendKey(){ return "stelic-mc-trend-"+S.pid; }
+function trendSel(c,rows){
+  S.trendSel=S.trendSel||{};
+  if(!S.trendSel[S.pid]){ let v=null; try{ v=JSON.parse(localStorage.getItem(trendKey())||"null"); }catch(e){}
+    if(!Array.isArray(v)){ // default: the items furthest behind baseline, then the next ones by date
+      const byVar=rows.filter(r=>r.cur&&r.vari!=null&&r.vari<0).sort((a,b)=>a.vari-b.vari).map(r=>r.key);
+      const rest=rows.filter(r=>r.cur).sort((a,b)=>(a.cur.d||"").localeCompare(b.cur.d||"")).map(r=>r.key);
+      v=[...new Set([...byVar,...rest])].slice(0,5); }
+    S.trendSel[S.pid]=v; }
+  const valid=new Set(rows.map(r=>r.key));
+  S.trendSel[S.pid]=S.trendSel[S.pid].filter(k=>valid.has(k)).slice(0,TREND_MAX);
+  return S.trendSel[S.pid];
+}
+function saveTrendSel(list){ S.trendSel[S.pid]=list; try{ localStorage.setItem(trendKey(),JSON.stringify(list)); }catch(e){} }
+function drawTrend(c,rows){
+  const box=$("#trendBox"); if(!box) return;
+  const tp=$("#tip"); if(tp) tp.style.display="none";
+  const selKeys=trendSel(c,rows);
+  const byKey=new Map(rows.map(r=>[r.key,r]));
+  const mode=S.tmode==="var"?"var":"date";
+  // ---- series: one point per upload ----
+  const ups=c.ups;
+  const series=selKeys.map((k,i)=>{ const r=byKey.get(k); const info=c.sel[k];
+    const pts=ups.map(u=>{ const V=c.viewOf(u); const pt=c.look(V,k,info);
+      if(!pt&&V.pending&&u.actChunks) ensureActs(u);
+      return pt&&pt.d?{dd:u.dataDate,d:pt.d,a:!!pt.a,label:u.label||""}:null; }).filter(Boolean);
+    const base=r.base?r.base.d:null;
+    pts.forEach(p=>{ p.vari=base?days(p.d,base):null; });
+    return {k,r,color:SERIES[i],pts,base}; });
+  // ---- picker (doubles as legend) ----
+  const chips=series.map(s=>`<span class="tchip"><i style="background:${s.color}"></i><b>${esc(s.r.code)}</b><span>${esc(s.r.name)}</span><button data-trm="${esc(s.k)}" aria-label="Remove ${esc(s.r.code)}">&times;</button></span>`).join("");
+  box.innerHTML=`<div class="tpick">${chips||`<span class="hint">No milestones chosen.</span>`}
+      <div class="tadd"><button class="btn small" id="tAddBtn" ${selKeys.length>=TREND_MAX?"disabled":""}>+ Add milestone</button>
+        <div class="tpanel" id="tPanel" hidden><input type="search" id="tSearch" placeholder="Search tracked items"><div class="tlist" id="tList"></div>
+          <div class="hint" style="padding:6px 8px">Up to ${TREND_MAX} lines at a time, so the chart stays readable.</div></div></div>
+      ${selKeys.length?`<button class="btn small plain" id="tClear">Clear</button>`:""}</div>
+    <div id="trend" style="position:relative"></div>`;
+  const list=()=>{ const q=($("#tSearch").value||"").toLowerCase();
+    $("#tList").innerHTML=[...rows].sort((a,b)=>(a.cur?.d||a.base?.d||"9").localeCompare(b.cur?.d||b.base?.d||"9")).filter(r=>!q||r.code.toLowerCase().includes(q)||r.name.toLowerCase().includes(q)).slice(0,200)
+      .map(r=>{ const on=selKeys.includes(r.key); return `<label class="titem"><input type="checkbox" data-tadd="${esc(r.key)}" ${on?"checked":""} ${!on&&selKeys.length>=TREND_MAX?"disabled":""}><span class="mono">${esc(r.code)}</span><span>${esc(r.name)}</span></label>`; }).join("")||`<div class="hint" style="padding:8px">No match.</div>`; };
+  $("#tAddBtn").onclick=e=>{ e.stopPropagation(); const pn=$("#tPanel"); pn.hidden=!pn.hidden; if(!pn.hidden){ list(); $("#tSearch").focus(); } };
+  $("#tPanel").onclick=e=>e.stopPropagation();
+  $("#tSearch").oninput=list;
+  $("#tList").onchange=e=>{ const cb=e.target.closest("[data-tadd]"); if(!cb) return; let l=[...selKeys]; if(cb.checked){ if(l.length<TREND_MAX) l.push(cb.dataset.tadd); } else l=l.filter(k=>k!==cb.dataset.tadd); saveTrendSel(l); drawTrend(c,rows); const pn=$("#tPanel"); if(pn){ pn.hidden=false; list(); } };
+  box.querySelectorAll("[data-trm]").forEach(b=>b.onclick=()=>{ saveTrendSel(selKeys.filter(k=>k!==b.dataset.trm)); drawTrend(c,rows); });
+  const tc=$("#tClear"); if(tc) tc.onclick=()=>{ saveTrendSel([]); drawTrend(c,rows); };
+  document.onclick=()=>{ const pn=$("#tPanel"); if(pn) pn.hidden=true; };
+  const el=$("#trend");
+  const all=series.flatMap(s=>s.pts);
+  if(!all.length){ el.innerHTML=`<div class="empty" style="padding:40px"><p class="muted">Add milestones above to plot their trend across schedule updates.</p></div>`; return; }
+  if(mode==="var"&&!c.baseline){ el.innerHTML=`<div class="empty" style="padding:40px"><p class="muted">Variance needs an approved baseline. Set one on the Schedule Uploads page, or switch the plot to Forecast date.</p></div>`; return; }
+  // ---- scales ----
+  const W=Math.max(560,el.clientWidth), H=400, ML=mode==="date"?74:56, MR=series.length<=4?120:28, MT=22, MB=42;
+  const xs=ups.map(u=>toUTC(u.dataDate)); let x0=Math.min(...xs), x1=Math.max(...xs); if(x1-x0<20*DAY){ x0-=15*DAY; x1+=15*DAY; } const xp=(x1-x0)*0.03; x0-=xp; x1+=xp;
+  const X=t=>ML+(t-x0)/(x1-x0)*(W-ML-MR);
+  let y0,y1,Y,yt=[];
+  if(mode==="date"){
+    const ys=all.map(p=>toUTC(p.d)); series.forEach(s=>{ if(s.base) ys.push(toUTC(s.base)); });
+    const d0=new Date(Math.min(...ys)), d1=new Date(Math.max(...ys));
+    y0=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1); y1=Date.UTC(d1.getUTCFullYear(),d1.getUTCMonth()+1,1);
+    const months=Math.round((y1-y0)/(30.44*DAY)), step=months>48?6:months>24?3:months>12?2:1;
+    for(let t=y0;t<=y1;){ const d=new Date(t); if(d.getUTCMonth()%step===0) yt.push({v:t,l:`${MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`}); t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1); }
+    Y=t=>MT+(y1-t)/(y1-y0)*(H-MT-MB);
+  } else {
+    const vs=all.map(p=>p.vari).filter(v=>v!=null); vs.push(0);
+    let lo=Math.min(...vs), hi=Math.max(...vs); const span=Math.max(10,hi-lo); const st=[5,7,10,14,20,30,50,60,90,120,180].find(s=>span/s<=7)||365;
+    y0=Math.floor((lo-span*0.06)/st)*st; y1=Math.ceil((hi+span*0.06)/st)*st;
+    for(let v=y0;v<=y1;v+=st) yt.push({v,l:sgn(v)});
+    Y=v=>MT+(y1-v)/(y1-y0)*(H-MT-MB);
+  }
+  let svg=`<svg width="${W}" height="${H}" role="img" aria-label="Milestone trend across schedule updates" style="display:block;font-family:Inter,sans-serif">`;
+  yt.forEach(t=>{ const yy=Y(t.v); svg+=`<line x1="${ML}" x2="${W-MR}" y1="${yy}" y2="${yy}" stroke="${mode==="var"&&t.v===0?"#8a8a83":"#ecebe6"}" ${mode==="var"&&t.v===0?'stroke-width="1.2"':""}/><text x="${ML-8}" y="${yy+4}" font-size="11" fill="#7a7a73" text-anchor="end">${t.l}</text>`; });
+  if(mode==="var"){ svg+=`<text x="${ML+6}" y="${MT+12}" font-size="11" fill="#006300">Ahead of baseline</text><text x="${ML+6}" y="${H-MB-8}" font-size="11" fill="#b42323">Behind baseline</text>`; }
+  else { // data date line: where a milestone's forecast meets the update date it is reached
+    const a=Math.max(x0,y0), b=Math.min(x1,y1);
+    if(b>a) svg+=`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="#0f2747" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/><text x="${X(b)-4}" y="${Y(b)+14}" font-size="10.5" fill="#0f2747" text-anchor="end" opacity=".8">Data date line</text>`; }
+  // x axis: one tick per upload
+  const thin=Math.ceil(ups.length/Math.max(2,Math.floor((W-ML-MR)/78)));
+  ups.forEach((u,i)=>{ const xx=X(toUTC(u.dataDate)); svg+=`<line x1="${xx}" x2="${xx}" y1="${MT}" y2="${H-MB}" stroke="#f3f2ee"/>`;
+    if(i%thin===0||i===ups.length-1) svg+=`<text x="${xx}" y="${H-MB+18}" font-size="11" fill="#7a7a73" text-anchor="middle">${fmtD(u.dataDate)}</text>`; });
+  svg+=`<text x="${ML+(W-ML-MR)/2}" y="${H-6}" font-size="11" fill="#4a4a46" text-anchor="middle">Schedule update (data date)</text>`;
+  const yv=p=>mode==="date"?toUTC(p.d):p.vari;
+  series.forEach(s=>{ const pts=s.pts.filter(p=>yv(p)!=null); if(!pts.length) return;
+    if(mode==="date"&&s.base){ const yb=Y(toUTC(s.base)); svg+=`<line x1="${ML}" x2="${ML+10}" y1="${yb}" y2="${yb}" stroke="${s.color}" stroke-width="3" stroke-linecap="round"><title>${esc(s.r.code)} baseline ${fmtD(s.base)}</title></line>`; }
+    svg+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${X(toUTC(p.dd)).toFixed(1)} ${Y(yv(p)).toFixed(1)}`).join("")}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    pts.forEach(p=>{ svg+=`<circle cx="${X(toUTC(p.dd))}" cy="${Y(yv(p))}" r="4.5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; if(p.a) svg+=`<circle cx="${X(toUTC(p.dd))}" cy="${Y(yv(p))}" r="1.5" fill="#fff"/>`; });
+    if(series.length<=4){ const L=pts[pts.length-1]; svg+=`<text x="${X(toUTC(L.dd))+10}" y="${Y(yv(L))+4}" font-size="11.5" font-weight="600" fill="#2b2b28">${esc(s.r.code)}</text>`; } });
+  svg+=`<line id="tCross" x1="0" x2="0" y1="${MT}" y2="${H-MB}" stroke="#4a4a46" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg+=`<rect id="tHit" x="${ML}" y="${MT}" width="${W-ML-MR}" height="${H-MT-MB}" fill="transparent"/></svg>`;
+  el.innerHTML=svg+(ups.length<2?`<div class="hint" style="padding:0 16px 10px">Only one schedule update so far. Upload more updates to see how dates move over time.</div>`:"")+
+    `<div class="hint" style="padding:0 16px 12px">${mode==="date"?"Each line is a milestone's forecast (or actual) date at each update. Rising lines are slipping; flat lines are holding; a line reaching the data date line means the milestone is due. The short bar at the left edge marks each baseline date.":"Each line is a milestone's variance against baseline at each update: above zero is ahead, below zero is behind."} A white dot marks an actual date.</div>`;
+  // ---- hover: nearest update ----
+  const hit=el.querySelector("#tHit"), cross=el.querySelector("#tCross");
+  hit.onmousemove=e=>{ const rect=hit.getBoundingClientRect(); const mx=e.clientX-rect.left+ML;
+    let bi=0,bd=1e9; ups.forEach((u,i)=>{ const d=Math.abs(X(toUTC(u.dataDate))-mx); if(d<bd){ bd=d; bi=i; } });
+    const u=ups[bi], xx=X(toUTC(u.dataDate)); cross.setAttribute("x1",xx); cross.setAttribute("x2",xx); cross.setAttribute("visibility","visible");
+    const prevU=ups[bi-1];
+    tp.innerHTML=`<div class="t">Update ${fmtD(u.dataDate)}${u.label?` · ${esc(u.label)}`:""}</div>`+series.map(s=>{ const p=s.pts.find(q=>q.dd===u.dataDate); const pp=prevU?s.pts.find(q=>q.dd===prevU.dataDate):null;
+      const mv=p&&pp?days(p.d,pp.d):null;
+      return `<div class="r"><span><i class="sw" style="background:${s.color}"></i>${esc(s.r.code)}</span><span>${p?fmtD(p.d)+(p.a?" A":""):"n/a"}${p&&p.vari!=null?` <b class="${p.vari<0?"pos":p.vari>0?"neg":""}">${sgn(p.vari)}d</b>`:""}${mv?` <span class="muted">(${sgn(mv)}d)</span>`:""}</span></div>`; }).join("")+
+      `<div class="hint" style="margin-top:4px">Date, variance vs baseline, (movement since previous update)</div>`;
+    tp.style.display="block"; const tw=tp.offsetWidth, th2=tp.offsetHeight; let lx=e.clientX+16; if(lx+tw>window.innerWidth-8) lx=e.clientX-tw-16; let ty=e.clientY+12; if(ty+th2>window.innerHeight-8) ty=e.clientY-th2-10; tp.style.left=lx+"px"; tp.style.top=ty+"px"; };
+  hit.onmouseleave=()=>{ cross.setAttribute("visibility","hidden"); tp.style.display="none"; };
+}
+/* ---------- Per-row trend in the table: variance vs baseline and total float across updates ---------- */
+const VCOL="#1e9be0", FCOL="#0f2747";
+function rowTrendData(c,r){
+  const info=c.sel[r.key];
+  return c.ups.map(u=>{ const V=c.viewOf(u); const pt=c.look(V,r.key,info);
+    if(!pt&&V.pending&&u.actChunks) ensureActs(u);
+    return pt&&pt.d?{dd:u.dataDate,d:pt.d,a:!!pt.a,vari:r.base?days(pt.d,r.base.d):null,tf:pt.tf==null?null:pt.tf,label:u.label||""}:null; }).filter(Boolean);
+}
+function drawRowTrend(c,r,el){
+  const pts=rowTrendData(c,r);
+  const hasV=pts.some(p=>p.vari!=null), hasF=pts.some(p=>p.tf!=null);
+  const head=`<div class="xhead"><b>${esc(r.code)} trend</b>
+    ${hasV?`<span><i style="background:${VCOL}"></i>Variance from baseline</span>`:""}${hasF?`<span><i style="background:${FCOL}"></i>Total float</span>`:""}
+    <span class="hint">${pts.length} update${pts.length===1?"":"s"}${!hasF?" · Total float shows for schedules uploaded from now on":""}</span></div>`;
+  if(!pts.length||(!hasV&&!hasF)){ el.innerHTML=head+`<div class="hint" style="padding:8px 0 14px">${!pts.length?"No dated history for this item yet.":"No approved baseline and no float data yet, so there is nothing to plot. Set a baseline on Schedule Uploads."}</div>`; return; }
+  const W=Math.max(480,((el.closest(".chart-card")||el).clientWidth||el.clientWidth)-40), H=236, ML=56, MR=96, MT=14;
+  // ---- x scale and non-overlapping date labels ----
+  const xs=pts.map(p=>toUTC(p.dd)); let x0=Math.min(...xs), x1=Math.max(...xs); if(x1-x0<14*DAY){ x0-=7*DAY; x1+=7*DAY; }
+  const X=t=>ML+(t-x0)/(x1-x0)*(W-ML-MR);
+  const px=pts.map(p=>X(toUTC(p.dd)));
+  let minGap=1e9; for(let i=1;i<px.length;i++) minGap=Math.min(minGap,px[i]-px[i-1]);
+  const rot=minGap<64; // tilt labels when they would crowd
+  const need=rot?17:64; const show=new Array(pts.length).fill(false);
+  // always keep the last label, then walk backwards keeping labels with enough room
+  let last=1e9; for(let i=pts.length-1;i>=0;i--){ if(last-px[i]>=need||i===pts.length-1){ show[i]=true; last=px[i]; } }
+  if(!show[0]&&px[0]+need<=px.find((x,i)=>show[i])) show[0]=true;
+  const MB=rot?58:30;
+  // ---- y scale ----
+  const vals=[0]; pts.forEach(p=>{ if(p.vari!=null) vals.push(p.vari); if(p.tf!=null) vals.push(p.tf); });
+  let lo=Math.min(...vals), hi=Math.max(...vals); const span=Math.max(10,hi-lo); const st=[5,10,20,25,50,100,200].find(s=>span/s<=5)||500;
+  const y0=Math.floor((lo-span*0.05)/st)*st, y1=Math.ceil((hi+span*0.05)/st)*st;
+  const Y=v=>MT+(y1-v)/(y1-y0)*(H-MT-MB);
+  let svg=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(r.code)} variance and float trend" style="display:block;font-family:Inter,sans-serif">`;
+  for(let v=y0;v<=y1;v+=st){ const yy=Y(v); if(v===0) continue; svg+=`<line x1="${ML}" x2="${W-MR}" y1="${yy}" y2="${yy}" stroke="#e6edf3"/><text x="${ML-8}" y="${yy+4}" font-size="11" fill="#7a7a73" text-anchor="end">${sgn(v)} d</text>`; }
+  const yz=Y(0); svg+=`<line x1="${ML}" x2="${W-MR}" y1="${yz}" y2="${yz}" stroke="#9a9a93" stroke-dasharray="4 3"/><text x="${ML-8}" y="${yz+4}" font-size="11" fill="#7a7a73" text-anchor="end">0 d</text><text x="${W-MR+8}" y="${yz+4}" font-size="11" fill="#7a7a73">Baseline</text>`;
+  pts.forEach((p,i)=>{ if(!show[i]) return; const xx=px[i];
+    svg+=rot?`<text transform="translate(${xx+4},${H-MB+12}) rotate(-45)" font-size="11" fill="#7a7a73" text-anchor="end">${p.dd.slice(8,10)} ${MON[+p.dd.slice(5,7)-1]}${pts.length&&p.dd.slice(0,4)!==pts[0].dd.slice(0,4)&&i&&pts[i-1].dd.slice(0,4)!==p.dd.slice(0,4)?" "+p.dd.slice(2,4):""}</text>`
+      :`<text x="${xx}" y="${H-MB+16}" font-size="11" fill="#7a7a73" text-anchor="middle">${fmtD(p.dd)}</text>`;
+    svg+=`<line x1="${xx}" x2="${xx}" y1="${H-MB}" y2="${H-MB+4}" stroke="#c3c2b7"/>`; });
+  const line=(key,col)=>{ const q=pts.map((p,i)=>({x:px[i],v:p[key]})).filter(o=>o.v!=null); if(!q.length) return {};
+    svg+=`<path d="${q.map((o,i)=>`${i?"L":"M"}${o.x.toFixed(1)} ${Y(o.v).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    q.forEach(o=>{ svg+=`<circle cx="${o.x}" cy="${Y(o.v)}" r="3.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`; });
+    return q[q.length-1]; };
+  const lf=hasF?line("tf",FCOL):{}, lv=hasV?line("vari",VCOL):{};
+  // end labels, nudged apart when they collide
+  let yF=lf.x!=null?Y(lf.v)+4:null, yV=lv.x!=null?Y(lv.v)+4:null;
+  if(yF!=null&&yV!=null&&Math.abs(yF-yV)<14){ if(yF<=yV){ yF-=7; yV+=7; } else { yF+=7; yV-=7; } }
+  if(yF!=null) svg+=`<text x="${lf.x+8}" y="${yF}" font-size="11.5" font-weight="600" fill="${FCOL}">Float ${sgn(lf.v)}</text>`;
+  if(yV!=null) svg+=`<text x="${lv.x+8}" y="${yV}" font-size="11.5" font-weight="600" fill="${VCOL}">Var. ${sgn(lv.v)} d</text>`;
+  svg+=`<line class="xc" x1="0" x2="0" y1="${MT}" y2="${H-MB}" stroke="#4a4a46" stroke-dasharray="3 3" visibility="hidden"/><rect class="xh" x="${ML}" y="${MT}" width="${W-ML-MR}" height="${H-MT-MB}" fill="transparent"/></svg>`;
+  el.innerHTML=head+svg;
+  const tp=$("#tip"), hit=el.querySelector(".xh"), cr=el.querySelector(".xc");
+  hit.onmousemove=e=>{ const rect=hit.getBoundingClientRect(); const mx=e.clientX-rect.left+ML;
+    let bi=0,bd=1e9; px.forEach((x,i)=>{ const d=Math.abs(x-mx); if(d<bd){ bd=d; bi=i; } });
+    const p=pts[bi]; cr.setAttribute("x1",px[bi]); cr.setAttribute("x2",px[bi]); cr.setAttribute("visibility","visible");
+    tp.innerHTML=`<div class="t">Update ${fmtD(p.dd)}${p.label?` · ${esc(p.label)}`:""}</div>
+      <div class="r"><span>Date</span><span>${fmtD(p.d)}${p.a?" (actual)":""}</span></div>
+      <div class="r"><span>Variance from baseline</span><span>${p.vari==null?"n/a":sgn(p.vari)+" d"}</span></div>
+      <div class="r"><span>Total float</span><span>${p.tf==null?"n/a":sgn(p.tf)+" d"}</span></div>`;
+    tp.style.display="block"; const tw=tp.offsetWidth, th2=tp.offsetHeight; let lx=e.clientX+14; if(lx+tw>window.innerWidth-8) lx=e.clientX-tw-14; let ty=e.clientY+12; if(ty+th2>window.innerHeight-8) ty=e.clientY-th2-10; tp.style.left=lx+"px"; tp.style.top=ty+"px"; };
+  hit.onmouseleave=()=>{ cr.setAttribute("visibility","hidden"); tp.style.display="none"; };
+}
+function drawRowTrends(c,rows){ const byKey=new Map(rows.map(r=>[r.key,r])); document.querySelectorAll(".xchart").forEach(el=>{ const r=byKey.get(el.dataset.key); if(r) drawRowTrend(c,r,el); }); }
+const GC={base:"#8197b8",ahead:"#1f9d3a",behind:"#d03b3b",nobase:"#24406f"};
+function drawChart(c,rows){
+  const el=$("#chart"); if(!el) return;
+  const RH=30; const tp0=$("#tip"); if(tp0) tp0.style.display="none";
+  // ---- rows, optionally grouped ----
+  const keyD=r=>(r.cur?.d||r.base?.d||"9999");
+  const sorted=rows.filter(r=>r.cur||r.base).sort((a,b)=>keyD(a).localeCompare(keyD(b))||a.code.localeCompare(b.code));
+  const items=[];
+  if(S.dgroup==="wbs"||S.dgroup==="status"){
+    const order=["major","minor","missing","nobase","ontrack","complete"], label={major:"Behind over 14 days",minor:"Behind 1 to 14 days",missing:"Not in latest schedule",nobase:"No baseline",ontrack:"On track or ahead",complete:"Complete"};
+    const groups=new Map();
+    for(const r of sorted){ const k=S.dgroup==="wbs"?(r.wbs||"No WBS"):r.st.k; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r); }
+    const GL=wbsLabels(sorted.map(r=>({w:r.wbs||"No WBS",wn:r.wbsn,wp:r.wbsp})));
+    const keys=[...groups.keys()].sort((a,b)=>S.dgroup==="status"?order.indexOf(a)-order.indexOf(b):(GL.get(a)||a).localeCompare(GL.get(b)||b));
+    for(const k of keys){ const g=groups.get(k);
+      items.push({group:true,label:S.dgroup==="wbs"?(GL.get(k)||k):label[k],sub:"",count:g.length,stk:S.dgroup==="status"?k:null}); g.forEach(r=>items.push(r)); }
+  } else sorted.forEach(r=>items.push(r));
+  // ---- layout ----
+  const totalW=Math.max(640,el.clientWidth);
+  const showCur=totalW>=980, showVar=totalW>=760;
+  const colID=92, colCur=showCur?100:0, colVar=showVar?66:0;
+  const colName=Math.min(320,Math.max(170,Math.round(totalW*0.24)));
+  const LW=colID+colName+colCur+colVar;
+  const TW=totalW-LW;
+  // ---- time scale (fit to data, whole months) ----
+  const ds=[]; sorted.forEach(r=>{ if(r.cur?.d) ds.push(toUTC(r.cur.d)); if(r.base?.d) ds.push(toUTC(r.base.d)); });
+  if(c.latest?.dataDate) ds.push(toUTC(c.latest.dataDate));
+  const minD=new Date(Math.min(...ds)), maxD=new Date(Math.max(...ds));
+  const lo=Date.UTC(minD.getUTCFullYear(),minD.getUTCMonth(),1);
+  const hi=Date.UTC(maxD.getUTCFullYear(),maxD.getUTCMonth()+1,1);
+  const PADL=16, PADR=70; // room for variance labels at the right
+  const x=t=>PADL+(t-lo)/(hi-lo)*(TW-PADL-PADR);
+  const months=[]; for(let t=lo;t<hi;){ const d=new Date(t); const n=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1); months.push({s:t,e:n,m:d.getUTCMonth(),y:d.getUTCFullYear()}); t=n; }
+  const mW=(TW-PADL-PADR)/months.length;
+  const mLabel=m=>mW>=34?MON[m.m]:mW>=14?MON[m.m][0]:"";
+  const H=items.length*RH;
+  // ---- header ----
+  let head=`<svg width="${TW}" height="44" style="display:block">`;
+  const years=new Map(); months.forEach(m=>{ const k=m.y; if(!years.has(k)) years.set(k,{s:m.s,e:m.e}); else years.get(k).e=m.e; });
+  const xdd=c.latest?.dataDate?x(toUTC(c.latest.dataDate)):null, tagC=xdd==null?null:Math.min(Math.max(xdd,38),TW-38);
+  for(const [y,v] of years){ const x1=x(v.s), x2=x(v.e); let lx=Math.max(x1+6,6);
+    if(tagC!=null&&lx+32>tagC-38&&lx<tagC+38) lx=tagC+44;
+    head+=`<line x1="${x1}" x2="${x1}" y1="0" y2="44" stroke="#d9d8d0"/>${x2-lx>32?`<text x="${lx}" y="16" font-size="11.5" font-weight="600" fill="#4a4a46">${y}</text>`:""}`; }
+  months.forEach(m=>{ const x1=x(m.s); head+=`<line x1="${x1}" x2="${x1}" y1="24" y2="44" stroke="#e7e6e0"/><text x="${x1+mW/2}" y="38" font-size="10.5" fill="#7a7a73" text-anchor="middle">${mLabel(m)}</text>`; });
+  head+=`<line x1="0" x2="${TW}" y1="23.5" y2="23.5" stroke="#ecebe6"/></svg>`;
+  const lhead=`<div class="g-lh" style="width:${colID}px">Activity ID</div><div class="g-lh" style="width:${colName}px">Name</div>${showCur?`<div class="g-lh num" style="width:${colCur}px">Current</div>`:""}${showVar?`<div class="g-lh num" style="width:${colVar}px">Var (d)</div>`:""}`;
+  // ---- body: left grid ----
+  let left="";
+  items.forEach((it,i)=>{
+    if(it.group){ left+=`<div class="g-row g-grp" style="height:${RH}px">${it.stk?ICON[it.stk]:""}<b>${esc(it.label)}</b>${it.sub?`<span class="muted">${esc(it.sub)}</span>`:""}<span class="g-cnt">${it.count}</span></div>`; return; }
+    left+=`<div class="g-row" data-i="${i}" style="height:${RH}px"><div class="g-c mono" style="width:${colID}px">${esc(it.code)}</div>
+      <div class="g-c g-name" style="width:${colName}px" title="${esc(it.name)}">${esc(it.name)}${(it.cur?it.cur.t:it.type)==="A"?`<span class="badge type-a" style="margin-left:6px">Act</span>`:""}</div>
+      ${showCur?`<div class="g-c mono num" style="width:${colCur}px">${it.cur?esc(fmtD(it.cur.d))+(it.cur.a?"<sup>A</sup>":""):"n/a"}</div>`:""}
+      ${showVar?`<div class="g-c num ${it.vari<0?"pos":it.vari>0?"neg":"muted"}" style="width:${colVar}px">${it.vari==null?"n/a":sgn(it.vari)}</div>`:""}</div>`;
+  });
+  // ---- body: timeline ----
+  let svg=`<svg width="${TW}" height="${H}" style="display:block">`;
+  months.forEach((m,k)=>{ if(k%2===1) svg+=`<rect x="${x(m.s)}" y="0" width="${x(m.e)-x(m.s)}" height="${H}" fill="#f6f6f3"/>`; });
+  for(const v of years.values()) svg+=`<line x1="${x(v.s)}" x2="${x(v.s)}" y1="0" y2="${H}" stroke="#dcdbd3"/>`;
+  items.forEach((it,i)=>{
+    const y0=i*RH, y=y0+RH/2;
+    if(it.group){ svg+=`<rect x="0" y="${y0}" width="${TW}" height="${RH}" fill="#efeeea"/>`; return; }
+    svg+=`<rect class="g-hit" data-i="${i}" x="0" y="${y0}" width="${TW}" height="${RH}" fill="transparent"/><line x1="0" x2="${TW}" y1="${y0+RH-0.5}" y2="${y0+RH-0.5}" stroke="#efeeea"/>`;
+    const xb=it.base?.d?x(toUTC(it.base.d)):null, xc=it.cur?.d?x(toUTC(it.cur.d)):null;
+    const behind=it.vari!=null&&it.vari<0;
+    const curFill=it.vari==null?GC.nobase:behind?GC.behind:GC.ahead;
+    if(xb!=null&&xc!=null&&Math.abs(xc-xb)>0.5) svg+=`<line x1="${xb}" x2="${xc}" y1="${y}" y2="${y}" stroke="${behind?GC.behind:GC.ahead}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`;
+    // baseline drawn first and larger, so it stays visible as a grey-blue ring when the dates match
+    if(xb!=null) svg+=`<path d="M${xb} ${y-10.5}L${xb+10.5} ${y}L${xb} ${y+10.5}L${xb-10.5} ${y}Z" fill="${GC.base}" stroke="#fff" stroke-width="1"/>`;
+    if(xc!=null) svg+=`<path d="M${xc} ${y-6.5}L${xc+6.5} ${y}L${xc} ${y+6.5}L${xc-6.5} ${y}Z" fill="${curFill}" stroke="#fff" stroke-width="1.5"/>`;
+    if(xc!=null&&it.cur.a) svg+=`<circle cx="${xc}" cy="${y}" r="1.5" fill="#fff"/>`;
+    const xr=Math.max(xb??-99,xc??-99)+13;
+    if(it.vari) svg+=`<text x="${xr}" y="${y+4}" font-size="11" font-weight="600" fill="${behind?"#b42323":"#006300"}">${sgn(it.vari)}d</text>`;
+    else if(!it.cur&&xb!=null) svg+=`<text x="${xr}" y="${y+4}" font-size="10.5" fill="#b42323">not in latest</text>`;
+  });
+  if(c.latest?.dataDate){ const xd=x(toUTC(c.latest.dataDate)); svg+=`<line x1="${xd}" x2="${xd}" y1="0" y2="${H}" stroke="#0f2747" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    head=head.replace("</svg>",`<line x1="${xd}" x2="${xd}" y1="24" y2="44" stroke="#0f2747" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="${tagC-36}" y="0" width="72" height="18" rx="4" fill="#0f2747"/><text x="${tagC}" y="12.5" font-size="10" fill="#fff" text-anchor="middle">DD ${fmtD(c.latest.dataDate)}</text></svg>`); }
+  svg+=`</svg>`;
+  el.innerHTML=`<div class="gantt" style="--lw:${LW}px"><div class="g-scroll">
+    <div class="g-head"><div class="g-left g-lhead">${lhead}</div><div class="g-right">${head}</div></div>
+    <div class="g-body"><div class="g-left">${left}</div><div class="g-right">${svg}</div></div></div></div>`;
+  // ---- hover: highlight row on both sides + tooltip ----
+  const tip=$("#tip");
+  const hl=(i,on)=>{ el.querySelectorAll(`[data-i="${i}"]`).forEach(n=>{ if(n.tagName==="rect") n.setAttribute("fill",on?"rgba(31,111,209,.07)":"transparent"); else n.classList.toggle("hov",on); }); };
+  let curI=null;
+  el.querySelector(".g-body").onmousemove=e=>{
+    const n=e.target.closest("[data-i]"); const i=n?+n.dataset.i:null;
+    if(i!==curI){ if(curI!=null) hl(curI,false); curI=i; if(i!=null) hl(i,true); }
+    if(i==null){ tip.style.display="none"; return; }
+    const r=items[i];
+    tip.innerHTML=`<div class="t">${esc(r.code)} ${esc(r.name)}</div>
+      <div class="r"><span>Baseline</span><span>${r.base?fmtD(r.base.d):"n/a"}</span></div>
+      <div class="r"><span>Previous update</span><span>${r.prv?fmtD(r.prv.d):"n/a"}</span></div>
+      <div class="r"><span>Current</span><span>${r.cur?fmtD(r.cur.d)+(r.cur.a?" (actual)":""):"n/a"}</span></div>
+      <div class="r"><span>Variance</span><span>${r.vari==null?"n/a":sgn(r.vari)+" d"}</span></div>
+      <div class="r"><span>Movement</span><span>${r.move==null?"n/a":sgn(r.move)+" d"}</span></div>
+      <div class="r"><span>Total float</span><span>${r.tf==null?"n/a":sgn(r.tf)+" d"}</span></div>
+      <div class="r"><span>WBS</span><span>${esc(r.wbsp||r.wbsn||r.wbs||"n/a")}</span></div>
+      <div class="r" style="margin-top:4px"><span>Status</span><span class="status">${ICON[r.st.k]}${esc(r.st.label)}</span></div>`;
+    tip.style.display="block"; const tw=tip.offsetWidth, th2=tip.offsetHeight; let lx=e.clientX+14; if(lx+tw>window.innerWidth-8) lx=e.clientX-tw-14; let ty=e.clientY+14; if(ty+th2>window.innerHeight-8) ty=e.clientY-th2-10; tip.style.left=lx+"px"; tip.style.top=ty+"px";
+  };
+  el.querySelector(".g-body").onmouseleave=()=>{ if(curI!=null) hl(curI,false); curI=null; tip.style.display="none"; };
+}
+
+/* ---------- Uploads tab ---------- */
+function uploadsHTML(c){
+  const ups=[...c.ups].reverse();
+  return `<div class="section-title"><h2>Schedule uploads for ${esc(c.p.name)}</h2><div style="display:flex;gap:8px"><button class="btn primary" onclick="$('#fileIn').click()">Upload Schedule</button><button class="btn danger" id="delProj">Delete project</button></div></div>
+  <table class="grid"><thead><tr><th>Data Date</th><th>Label</th><th>File</th><th>Uploaded</th><th>By</th><th class="num">Activities</th><th class="num">Milestones</th><th>Role</th><th></th></tr></thead><tbody>
+  ${ups.length?ups.map((u,i)=>`<tr><td class="mono">${esc(fmtD(u.dataDate))}</td><td>${esc(u.label||"")}</td><td>${esc(u.fileName)}</td><td class="muted">${esc(fmtD((u.uploadedAt||"").slice(0,10)))}</td><td>${esc(u.uploadedBy||"")}</td>
+    <td class="num">${u.activityCount??""}</td><td class="num">${u.milestones.length}</td>
+    <td>${[i===0?`<span class="badge new" style="margin:0">CURRENT</span>`:"",i===1?`<span class="badge ack" style="margin:0">PREVIOUS</span>`:"",c.p.baselineUploadId===u.id?`<span class="badge type-s" style="margin:0">APPROVED BASELINE</span>`:""].filter(Boolean).join(" ")}</td>
+    <td style="text-align:right;white-space:nowrap">${c.p.baselineUploadId===u.id?`<button class="btn small" data-unbase="1">Clear baseline</button>`:`<button class="btn small" data-base="${esc(u.id)}">Set as baseline</button>`} <button class="btn small danger" data-del="${esc(u.id)}">Delete</button></td></tr>`).join("")
+    :`<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">No uploads yet.</td></tr>`}
+  </tbody></table>
+  <div class="note"><b>How revisions are identified.</b> Each upload is attached to a project by the P6 project ID (or the project you pick for Excel and CSV files) and ordered by schedule data date. The latest data date is the current update and the one before it is the previous update. Uploading a file with a data date that already exists replaces that update. Milestones are matched between updates by Activity ID. When a selected ID is missing, the configuration page flags it for review and offers a match only when exactly one unselected milestone carries the same name.</div>`;
+}
+function wireUploads(c){
+  document.querySelectorAll("[data-base]").forEach(b=>b.onclick=async()=>{ const p=structuredClone(c.p); p.baselineUploadId=b.dataset.base; await writeProject(p,"Approved baseline set. Variance on the dashboard now uses it."); });
+  document.querySelectorAll("[data-unbase]").forEach(b=>b.onclick=async()=>{ const p=structuredClone(c.p); p.baselineUploadId=null; await writeProject(p,"Baseline cleared."); });
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>confirmModal("Delete this upload?","The schedule data for this update is removed. Milestone selections stay with the project.","Delete upload",async()=>{
+    try{ const u=c.ups.find(x=>x.id===b.dataset.del); await S.store.deleteUpload(b.dataset.del); if(u&&u.actChunks) await S.store.deleteActs(u.id,u.actChunks); delete S.acts[b.dataset.del]; const p=structuredClone(c.p); if(p.baselineUploadId===b.dataset.del) p.baselineUploadId=null; const rest=c.ups.filter(x=>x.id!==b.dataset.del); p.uploadCount=rest.length; p.latestDataDate=rest.map(x=>x.dataDate).sort().pop()||null; await S.store.saveProject(stamp(p)); toast("Upload deleted."); }catch(e){ toast("Delete failed: "+(e.message||e)); } }));
+  const dpb=$("#delProj"); if(dpb&&!["owner","admin"].includes(S.role)) dpb.remove();
+  if($("#delProj")) $("#delProj").onclick=()=>confirmModal(`Delete project ${c.p.name}?`,"This removes the project, its saved milestone selections and all its schedule uploads. This cannot be undone.","Delete project",async()=>{
+    try{ for(const u of c.ups){ await S.store.deleteUpload(u.id); if(u.actChunks) await S.store.deleteActs(u.id,u.actChunks); } await S.store.deleteProject(c.p.id); S.pid=null; S.draft=null; S.view="home"; location.hash="projects"; toast("Project deleted."); render(); }catch(e){ toast("Delete failed: "+(e.message||e)); } });
+}
+
+/* ================= Modals ================= */
+function closeModal(){ $("#modalRoot").innerHTML=""; }
+function confirmModal(title,body,okLabel,fn){
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>${esc(title)}</h3><p>${esc(body)}</p><div class="row"><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mOk" style="background:var(--critical);border-color:var(--critical)">${esc(okLabel)}</button></div></div></div>`;
+  $("#mCancel").onclick=closeModal; $("#mOk").onclick=async()=>{ closeModal(); await fn(); };
+}
+async function handleFile(file){
+  if(S.readOnly){ toast("You have view access only."); return; }
+  if(S.view!=="project"||!proj()){ toast("Open a project first, then upload its schedule from inside the project."); return; }
+  let parsed;
+  try{ parsed=await parseFile(file); }catch(e){ showError(e.message||String(e)); return; }
+  if(!parsed.length){ showError("No activities were found in this file."); return; }
+  uploadModal(file.name, parsed);
+}
+function showError(msg){
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Could not read the schedule</h3><div class="err">${esc(msg)}</div><div class="row"><button class="btn primary" id="mOk">OK</button></div></div></div>`;
+  $("#mOk").onclick=closeModal;
+}
+/* Resolve a tracked code in a raw schedule (milestone list + activity list or map) */
+function resolveIn(msList, acts, code, info){
+  const keys=[code,...((info&&info.aliases)||[])];
+  for(const k of keys){ const m=msList.find(x=>x.c===k); if(m) return m; }
+  if(acts){ const get=k=>acts instanceof Map?acts.get(k):acts.find(x=>x.c===k);
+    for(const k of keys){ const a=get(k); if(a) return actPoint(a,basisOf(info)); } }
+  return null;
+}
+async function uploadsOf(pid){ if(S.uploadsFor===pid) return S.uploads; try{ return await S.store.listUploads(pid); }catch(e){ return []; } }
+function sameSchedule(u,sp){
+  if(!u) return false;
+  const k=x=>JSON.stringify([...x].sort((a,b)=>a.c.localeCompare(b.c)));
+  return k(u.milestones||[])===k(sp.milestones)&&(u.actCount||0)===(sp.acts||[]).length;
+}
+function uploadModal(fileName, parsed){
+  const proj0=proj();
+  let pi=Math.max(0,parsed.findIndex(x=>proj0.code&&x.code===proj0.code)); const cache={};
+  const F={};
+  const read=()=>{ ["mDD","mLabel"].forEach(k=>{ const el=$("#"+k); if(el) F[k]=el.value; }); const b=$("#mBase"); if(b) F.mBase=b.checked; };
+  const draw=()=>{
+    const sp=parsed[pi]; const projX=proj();
+    const dd=F.mDD ?? (sp.dataDate||"");
+    if(!cache[projX.id]){ cache[projX.id]="loading"; uploadsOf(projX.id).then(u=>{ cache[projX.id]=u; read(); delete F.mBase; draw(); }); }
+    const ready=Array.isArray(cache[projX.id]); const ups=ready?cache[projX.id]:[];
+    const existing=dd?ups.find(u=>u.dataDate===dd):null;
+    const baseUp=projX.baselineUploadId?ups.find(u=>u.id===projX.baselineUploadId):null;
+    const replacingBase=!!(existing&&baseUp&&existing.id===baseUp.id);
+    const baseChecked=F.mBase ?? (!projX.baselineUploadId||replacingBase);
+    const sel=projX.selections||{}; const codes=Object.keys(sel);
+    const found=codes.filter(code=>resolveIn(sp.milestones,sp.acts||[],code,sel[code])).length;
+    const cfg=codes.length?`<div class="cfgbox"><b>Saved configuration.</b> ${codes.length} tracked item${codes.length===1?"":"s"} will be reapplied to this file: ${found} matched${found<codes.length?`, <span style="color:var(--critical)">${codes.length-found} not found (flagged for review)</span>`:""}.</div>`
+      :`<div class="hint" style="margin-bottom:12px">No milestones are tracked yet. You will pick them after this upload.</div>`;
+    const idWarn=sp.code&&projX.code&&sp.code!==projX.code?`<div class="warn">This file is P6 project <b>${esc(sp.code)}</b>, but this project is set up for <b>${esc(projX.code)}</b>. Check that this is the right file before uploading.</div>`:"";
+    const dupNote=existing?(sameSchedule(existing,sp)
+      ?`<div class="warn">This is the same schedule as the stored ${fmtD(dd)} update. It will be replaced with identical data and the saved configuration stays as is.</div>`
+      :`<div class="warn">An update with data date ${fmtD(dd)} already exists (${esc(existing.fileName)}). It will be replaced by this file.${replacingBase?" That update is the approved baseline, so the baseline is replaced too.":""}</div>`):"";
+    $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Upload schedule to ${esc(projX.name)}</h3>
+      ${parsed.length>1?`<div class="field"><label class="l">This XER contains ${parsed.length} P6 projects. Choose one</label><select id="mPi">${parsed.map((p,i)=>`<option value="${i}" ${i===pi?"selected":""}>${esc(p.code)} (${p.milestones.length} milestones)</option>`).join("")}</select></div>`:""}
+      <div class="kv"><div>File</div><div>${esc(fileName)}</div>${sp.code?`<div>P6 project ID</div><div>${esc(sp.code)}</div>`:""}
+        <div>Activities read</div><div>${sp.activityCount}</div><div>Milestones extracted</div><div><b>${sp.milestones.length}</b> from the Milestones WBS</div>
+        ${sp.typedOutside?`<div>Outside that WBS</div><div>${sp.typedOutside} milestone-type activities, available through "Include all activities"</div>`:""}
+        <div>Other activities</div><div>${(sp.acts||[]).length} available to track</div></div>
+      ${sp.milestones.length||(sp.acts||[]).length?"":`<div class="err">No activities were found. Check that the export includes the Activity Type column.</div>`}
+      ${sp.hasMsWbs===false?`<div class="warn">No WBS named "Milestones" was found in this file, so no milestones were extracted. Check the WBS in P6, or track activities through "Include all activities".</div>`:""}
+      ${idWarn}${cfg}
+      <div class="field"><label class="l">Schedule data date</label><input type="date" id="mDD" value="${esc(dd)}">${sp.dataDate?`<div class="hint" style="margin-top:4px">Read from the file.</div>`:`<div class="hint" style="margin-top:4px">Not in this file type. Enter the data date of this update.</div>`}</div>
+      ${dupNote}
+      <div class="field"><label class="l">Label (optional)</label><input type="text" id="mLabel" value="${esc(F.mLabel||"")}" placeholder="For example: Update 07, or Approved Baseline"></div>
+      <div class="field"><label class="switch" style="padding:0"><input type="checkbox" id="mBase" ${baseChecked?"checked":""}><span class="track"></span>Set this upload as the approved baseline</label>
+        <div class="hint" style="margin-top:4px">${!ready?"Checking this project's uploads":replacingBase?"The stored update with this data date is the approved baseline. Keep this on to keep it as the baseline.":baseUp?`Current approved baseline: ${esc(baseUp.label||baseUp.fileName)} (${fmtD(baseUp.dataDate)}). Leave off to compare this update against it.`:"No approved baseline is set for this project yet. Turn this on if this file is the approved baseline schedule."}</div></div>
+      <input type="hidden" id="mTarget" value="${esc(projX.id)}">
+      <div id="mWarn"></div>
+      <div class="row"><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mOk" ${(sp.milestones.length||(sp.acts||[]).length)&&ready?"":"disabled"}>Upload and apply configuration</button></div></div></div>`;
+    if($("#mPi")) $("#mPi").onchange=e=>{ pi=+e.target.value; Object.keys(F).forEach(k=>delete F[k]); draw(); };
+    $("#mDD").onchange=()=>{ read(); delete F.mBase; draw(); };
+    $("#mCancel").onclick=closeModal;
+    $("#mOk").onclick=()=>{ read(); commitUpload(fileName,sp,{}); };
+  };
+  draw();
+}
+async function commitUpload(fileName, sp, ctxU){
+  const target=F_val("mTarget"), dd=F_val("mDD"), label=(F_val("mLabel")||"").trim(), setBase=$("#mBase").checked;
+  const warn=$("#mWarn");
+  if(!dd){ warn.innerHTML=`<div class="err">Enter the schedule data date.</div>`; return; }
+  let p;
+  if(target==="__new"){
+    const name=(F_val("mName")||"").trim(); if(!name){ warn.innerHTML=`<div class="err">Enter a project name.</div>`; return; }
+    let id=safeId(sp.code||name); while(S.projects.some(x=>x.id===id)) id=safeId((sp.code||name)+"-"+rid());
+    p={id,name,code:sp.code||"",selections:{},acks:{},baselineUploadId:null,createdAt:new Date().toISOString(),createdBy:S.user?S.user.username:""};
+  } else p=structuredClone(S.projects.find(x=>x.id===target));
+  if(!p.code&&sp.code) p.code=sp.code;
+  const ups=target==="__new"?[]:await uploadsOf(p.id);
+  const existing=ups.find(u=>u.dataDate===dd)||null;
+  const id=existing?existing.id:safeId(p.id+"__"+dd+"__"+rid());
+  const otherSel=Object.keys(p.selections||{}).filter(code=>sp.other.has(code));
+  const acts=sp.acts||[];
+  const up={id,projectId:p.id,fileName,dataDate:dd,label,source:sp.source,uploadedAt:new Date().toISOString(),activityCount:sp.activityCount,milestones:sp.milestones,msRule:sp.msRule||"type",typedOutside:sp.typedOutside||0,otherSel,actCount:acts.length,actChunks:0,uploadedBy:S.user?S.user.username:""};
+  const size=JSON.stringify(up).length; if(size>250000){ warn.innerHTML=`<div class="err">This schedule has too many milestones to store in one update (${sp.milestones.length}). Contact the Analytics Team.</div>`; return; }
+  $("#mOk").disabled=true; $("#mOk").textContent="Saving";
+  const prevBaseId=p.baselineUploadId;
+  try{
+    if(acts.length) up.actChunks=await S.store.saveActs(id,acts,existing?existing.actChunks:0,p.id);
+    else if(existing&&existing.actChunks) await S.store.deleteActs(id,existing.actChunks);
+    delete S.acts[id];
+    await S.store.saveUpload(up);
+    if(setBase) p.baselineUploadId=id;
+    else if(p.baselineUploadId===id) p.baselineUploadId=null; // user turned baseline off for a replaced baseline upload
+    const all=[...ups.filter(u=>u.id!==id),up];
+    p.uploadCount=all.length; p.latestDataDate=all.map(u=>u.dataDate).sort().pop();
+    await S.store.saveProject(stamp(p));
+  }catch(e){
+    if(e&&e.code==="invalid_argument"&&S.store.shared){ S.readOnly=true; closeModal(); render(); toast("This view cannot save. Ask for Contributor access."); return; }
+    warn.innerHTML=`<div class="err">Save failed: ${esc(e.message||e)}</div>`; $("#mOk").disabled=false; $("#mOk").textContent="Upload and apply configuration"; return;
+  }
+  if(S.pid!==p.id){ S.pid=p.id; S.draft=null; S.savedFlash=false; S.f={q:"",type:"",wbs:"",show:""}; S.uploadsFor=null; subUploads(); }
+  S.view="project"; S.tab="configure"; location.hash="configure";
+  render();
+  const nSel=Object.keys(p.selections||{}).length;
+  if(!nSel){ closeModal(); toast(`${sp.milestones.length} milestones extracted${setBase?" and set as the approved baseline":""}. Select the ones to track and save.`,6000); return; }
+  // Compare the saved configuration in this file against the approved baseline
+  let baseUp=null, baseActs=null;
+  if(p.baselineUploadId&&p.baselineUploadId!==id){
+    baseUp=ups.find(u=>u.id===p.baselineUploadId)||null;
+    const needActs=baseUp&&Object.entries(p.selections).some(([code,info])=>!resolveIn(baseUp.milestones,null,code,info));
+    if(needActs&&baseUp.actChunks){ try{ baseActs=await S.store.loadActs(baseUp.id,baseUp.actChunks); }catch(e){} }
+  }
+  resultModal(p,up,sp,existing,baseUp,baseActs,setBase);
+}
+/* ---------- Bulk upload: several schedule files at once ---------- */
+async function storeUpload(p, ups, fileName, sp, dd, label){
+  const existing=ups.find(u=>u.dataDate===dd)||null;
+  const id=existing?existing.id:safeId(p.id+"__"+dd+"__"+rid());
+  const otherSel=Object.keys(p.selections||{}).filter(code=>sp.other.has(code));
+  const acts=sp.acts||[];
+  const up={id,projectId:p.id,fileName,dataDate:dd,label,source:sp.source,uploadedAt:new Date().toISOString(),activityCount:sp.activityCount,milestones:sp.milestones,msRule:sp.msRule||"type",typedOutside:sp.typedOutside||0,otherSel,actCount:acts.length,actChunks:0,uploadedBy:S.user?S.user.username:""};
+  if(JSON.stringify(up).length>250000) throw new Error(`${fileName} has too many milestones to store in one update (${sp.milestones.length}).`);
+  if(acts.length) up.actChunks=await S.store.saveActs(id,acts,existing?existing.actChunks:0,p.id);
+  else if(existing&&existing.actChunks) await S.store.deleteActs(id,existing.actChunks);
+  delete S.acts[id];
+  await S.store.saveUpload(up);
+  const i=ups.findIndex(u=>u.id===id); if(i>=0) ups[i]=up; else ups.push(up);
+  return {up,existing};
+}
+async function handleFiles(files){
+  files=[...files].filter(Boolean);
+  if(!files.length) return;
+  if(files.length===1) return handleFile(files[0]);
+  if(S.readOnly){ toast("You have view access only."); return; }
+  if(S.view!=="project"||!proj()){ toast("Open a project first, then upload its schedules from inside the project."); return; }
+  const p0=proj();
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Reading ${files.length} schedule files</h3><div class="prog"><i id="bProg" style="width:0%"></i></div><div class="hint" id="bTxt"></div></div></div>`;
+  const items=[];
+  for(let i=0;i<files.length;i++){
+    const f=files[i]; $("#bTxt").textContent=`Reading ${f.name} (${i+1} of ${files.length})`;
+    try{ const parsed=await parseFile(f); const sp=parsed.find(x=>p0.code&&x.code===p0.code)||parsed[0];
+      items.push({name:f.name,sp,dd:sp?sp.dataDate||"":"",inc:!!sp&&(sp.milestones.length>0||(sp.acts||[]).length>0),multi:parsed.length>1,err:sp?null:"No activities found"}); }
+    catch(e){ items.push({name:f.name,sp:null,dd:"",inc:false,err:e.message||String(e)}); }
+    $("#bProg").style.width=Math.round((i+1)/files.length*100)+"%";
+    await new Promise(r=>setTimeout(r,0));
+  }
+  const ups=await uploadsOf(p0.id);
+  items.sort((a,b)=>(a.dd||"9999").localeCompare(b.dd||"9999"));
+  let base=p0.baselineUploadId?"keep":(items.findIndex(x=>x.inc&&x.dd)>=0?String(items.findIndex(x=>x.inc&&x.dd)):"keep");
+  const draw=()=>{
+    const p=proj(); const curBase=p.baselineUploadId?ups.find(u=>u.id===p.baselineUploadId):null;
+    const dates=new Map(); items.forEach((it,i)=>{ if(it.inc&&it.dd){ dates.set(it.dd,(dates.get(it.dd)||[]).concat(i)); } });
+    const rowsH=items.map((it,i)=>{
+      const sp=it.sp, dup=it.inc&&it.dd&&dates.get(it.dd).length>1, ex=it.dd?ups.find(u=>u.dataDate===it.dd):null;
+      const idWarn=sp&&sp.code&&p.code&&sp.code!==p.code;
+      const status=it.err?`<span class="pos">${esc(it.err)}</span>`:!it.inc?`<span class="muted">Skipped</span>`:!it.dd?`<span class="pos">Enter the data date</span>`:dup?`<span class="pos">Same data date as another file</span>`
+        :ex?(sameSchedule(ex,sp)?`<span class="muted">Identical to stored update</span>`:`Replaces stored update`):`New update`;
+      return `<tr><td><input type="checkbox" data-binc="${i}" ${it.inc?"checked":""} ${it.err?"disabled":""}></td>
+        <td style="max-width:240px;word-break:break-all">${esc(it.name)}${idWarn?`<div class="pos" style="font-size:11.5px">P6 ID ${esc(sp.code)} differs from this project (${esc(p.code)})</div>`:""}${it.multi?`<div class="hint">Several projects in this XER; using ${esc(sp.code)}</div>`:""}</td>
+        <td>${sp?`<input type="date" data-bdd="${i}" value="${esc(it.dd)}">`:""}</td>
+        <td class="num">${sp?sp.milestones.length:""}</td>
+        <td>${status}</td>
+        <td style="text-align:center"><input type="radio" name="bBase" value="${i}" ${base===String(i)?"checked":""} ${!it.inc||it.err?"disabled":""} aria-label="Set ${esc(it.name)} as approved baseline"></td></tr>`; }).join("");
+    const ok=items.filter(it=>it.inc);
+    const blocked=ok.some(it=>!it.dd||dates.get(it.dd).length>1);
+    const nSel=Object.keys(p.selections||{}).length;
+    $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal" style="max-width:860px"><h3>Upload ${items.length} schedules to ${esc(p.name)}</h3>
+      <p class="hint" style="margin:-4px 0 12px">Files are saved in data date order. ${nSel?`The saved configuration (${nSel} tracked items) is applied to every file.`:"Pick the milestones to track after the upload; they then apply to every file."}</p>
+      <div class="tablewrap" style="max-height:52vh;min-height:0"><table class="grid bulk"><thead><tr><th style="width:36px"></th><th>File</th><th>Data date</th><th class="num">Milestones</th><th>Status</th><th style="text-align:center">Baseline</th></tr></thead><tbody>${rowsH}
+        <tr><td></td><td colspan="4" class="muted">${curBase?`Keep current baseline: ${esc(curBase.label||curBase.fileName)} (${fmtD(curBase.dataDate)})`:"No baseline (set one later on Schedule Uploads)"}</td><td style="text-align:center"><input type="radio" name="bBase" value="keep" ${base==="keep"?"checked":""}></td></tr></tbody></table></div>
+      <div id="bWarn" style="margin-top:10px">${blocked?`<div class="warn">Fix the rows marked in red: each included file needs its own data date.</div>`:""}</div>
+      <div class="row"><button class="btn" id="bCancel">Cancel</button><button class="btn primary" id="bOk" ${ok.length&&!blocked?"":"disabled"}>Upload ${ok.length} file${ok.length===1?"":"s"}</button></div></div></div>`;
+    $("#bCancel").onclick=closeModal;
+    $("#modalRoot").querySelectorAll("[data-binc]").forEach(cb=>cb.onchange=()=>{ items[+cb.dataset.binc].inc=cb.checked; if(!cb.checked&&base===cb.dataset.binc) base="keep"; draw(); });
+    $("#modalRoot").querySelectorAll("[data-bdd]").forEach(inp=>inp.onchange=()=>{ items[+inp.dataset.bdd].dd=inp.value; draw(); });
+    $("#modalRoot").querySelectorAll("input[name=bBase]").forEach(rb=>rb.onchange=()=>{ base=rb.value; });
+    $("#bOk").onclick=()=>runBulk(items.filter(it=>it.inc),base==="keep"?null:items[+base],ups);
+  };
+  draw();
+}
+async function runBulk(list,baseItem,ups){
+  const p=structuredClone(proj());
+  list=[...list].sort((a,b)=>a.dd.localeCompare(b.dd));
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Uploading ${list.length} schedules</h3><div class="prog"><i id="bProg" style="width:0%"></i></div><div class="hint" id="bTxt"></div><div id="bErr"></div></div></div>`;
+  const done=[], failed=[];
+  for(let i=0;i<list.length;i++){
+    const it=list[i]; $("#bTxt").textContent=`Saving ${it.name} (${i+1} of ${list.length})`;
+    if(!p.code&&it.sp.code) p.code=it.sp.code;
+    try{ const r=await storeUpload(p,ups,it.name,it.sp,it.dd,""); done.push({...it,up:r.up,existing:r.existing}); if(it===baseItem) p.baselineUploadId=r.up.id; }
+    catch(e){ if(e&&e.code==="invalid_argument"&&S.store.shared){ S.readOnly=true; closeModal(); render(); toast("This view cannot save. Ask for Contributor access."); return; } failed.push({...it,err:e.message||String(e)}); }
+    $("#bProg").style.width=Math.round((i+1)/list.length*100)+"%";
+  }
+  p.uploadCount=ups.length; p.latestDataDate=ups.map(u=>u.dataDate).sort().pop()||null;
+  try{ await S.store.saveProject(stamp(p)); }catch(e){ failed.push({name:"Project summary",err:e.message||String(e)}); }
+  S.view="project"; S.tab="configure"; location.hash="configure"; render();
+  const nSel=Object.keys(p.selections||{}).length;
+  const latest=done[done.length-1];
+  const head=`<div class="cfgbox"><b>${done.length} of ${list.length} files uploaded</b>${done.length?`, data dates ${fmtD(done[0].dd)} to ${fmtD(latest.dd)}`:""}.${baseItem&&done.some(d=>d===baseItem||d.name===baseItem.name)?` Approved baseline: ${esc(baseItem.name)}.`:""}</div>`+
+    (failed.length?`<div class="err"><b>Not uploaded:</b><br>${failed.map(f=>`${esc(f.name)}: ${esc(f.err)}`).join("<br>")}</div>`:"");
+  if(!latest||!nSel){ $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal"><h3>Bulk upload finished</h3>${head}${!nSel&&latest?`<p class="hint">Now select the milestones to track and save. They apply to every uploaded file.</p>`:""}<div class="row"><button class="btn primary" id="mOk">OK</button></div></div></div>`; $("#mOk").onclick=closeModal; return; }
+  // Show the comparison for the most recent file
+  let baseUp=null, baseActs=null;
+  if(p.baselineUploadId&&p.baselineUploadId!==latest.up.id){
+    baseUp=ups.find(u=>u.id===p.baselineUploadId)||null;
+    const needActs=baseUp&&Object.entries(p.selections).some(([code,info])=>!resolveIn(baseUp.milestones,null,code,info));
+    if(needActs&&baseUp.actChunks){ try{ baseActs=await S.store.loadActs(baseUp.id,baseUp.actChunks); }catch(e){} }
+  }
+  resultModal(p,latest.up,latest.sp,latest.existing,baseUp,baseActs,p.baselineUploadId===latest.up.id,head);
+}
+function F_val(id){ const el=$("#"+id); return el?el.value:""; }
+function resultModal(p,up,sp,existing,baseUp,baseActs,isBase,head){
+  const rows=Object.entries(p.selections).map(([code,info])=>{
+    const cur=resolveIn(sp.milestones,sp.acts||[],code,info);
+    const base=baseUp?resolveIn(baseUp.milestones,baseActs,code,info):null;
+    const r={key:code,code:cur?cur.c:code,name:cur?cur.n:info.name,cur,base,vari:cur&&base?days(cur.d,base.d):null};
+    r.st=statusOf(r); return r;
+  });
+  const matched=rows.filter(r=>r.cur).length, cnt=k=>rows.filter(r=>r.st.k===k).length;
+  const slips=rows.filter(r=>r.vari<0&&r.st.k!=="complete").sort((a,b)=>a.vari-b.vari).slice(0,8);
+  const tile=(l,v,col)=>`<div class="mini"><div class="v" ${col?`style="color:${col}"`:""}>${v}</div><div class="l">${l}</div></div>`;
+  let cmp;
+  if(isBase) cmp=`<div class="cfgbox">This upload is now the <b>approved baseline</b>. Variance starts at zero; later uploads are compared against it.</div>`;
+  else if(!baseUp) cmp=`<div class="warn">No approved baseline is set for this project, so there is nothing to compare against yet. Upload the baseline schedule with "Set this upload as the approved baseline" turned on, or mark an existing upload on the Schedule Uploads page.</div>`;
+  else cmp=`<div class="l" style="font-size:12px;font-weight:600;color:var(--ink-2);margin:4px 0 6px">Compared with approved baseline: ${esc(baseUp.label||baseUp.fileName)} (${fmtD(baseUp.dataDate)})</div>
+    <div class="minis">${tile("Complete",cnt("complete"))}${tile("On track",cnt("ontrack"))}${tile("Behind 1 to 14 days",cnt("minor"))}${tile("Behind over 14 days",cnt("major"),cnt("major")?"var(--critical)":"")}${tile("Not in baseline",rows.filter(r=>r.cur&&!r.base).length)}</div>
+    ${slips.length?`<table class="grid" style="margin-top:10px;font-size:12.5px"><thead><tr><th>Activity ID</th><th>Name</th><th class="num">Baseline</th><th class="num">Current</th><th class="num">Var (d)</th></tr></thead><tbody>
+      ${slips.map(r=>`<tr><td class="mono">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num mono">${fmtD(r.base.d)}</td><td class="num mono">${fmtD(r.cur.d)}</td><td class="num pos">${r.vari}</td></tr>`).join("")}</tbody></table>
+      <div class="hint" style="margin-top:4px">Furthest behind baseline${rows.filter(r=>r.vari<0&&r.st.k!=="complete").length>slips.length?" (top 8)":""}.</div>`:`<div class="hint" style="margin-top:8px">No tracked item is behind baseline.</div>`}`;
+  $("#modalRoot").innerHTML=`<div class="modal-bg"><div class="modal" style="max-width:640px"><h3>Upload complete</h3>${head||""}${head?`<div class="hint" style="margin:-4px 0 10px">Comparison below is for the most recent file.</div>`:""}
+    <div class="kv"><div>Project</div><div>${esc(p.name)}</div><div>Schedule</div><div>${esc(up.fileName)}, data date ${fmtD(up.dataDate)}${existing?" (replaced the stored update)":""}</div></div>
+    <div class="cfgbox"><b>Saved configuration applied.</b> ${rows.length} tracked item${rows.length===1?"":"s"}: ${matched} matched in this file${matched<rows.length?`, <span style="color:var(--critical)">${rows.length-matched} need review on the configuration page</span>`:""}.</div>
+    ${cmp}
+    <div class="row"><button class="btn" id="mCfg">Review configuration</button><button class="btn primary" id="mDash">Open Dashboard Feed</button></div></div></div>`;
+  $("#mCfg").onclick=()=>{ closeModal(); location.hash="configure"; };
+  $("#mDash").onclick=()=>{ closeModal(); location.hash="dashboard"; };
+}
+
+/* ================= Demo data (clearly labeled sample) ================= */
+async function loadDemo(){
+  const base=[
+    ["MS1000","Notice to Proceed","S","DEMO.PRE","Preconstruction","2026-03-02","2026-03-02",true],
+    ["MS1010","Building Permit Received","F","DEMO.PRE","Preconstruction","2026-04-10","2026-04-17",true],
+    ["MS1020","Site Mobilization","S","DEMO.SITE","Sitework","2026-04-20","2026-04-27",true],
+    ["MS1030","Foundations Complete","F","DEMO.SITE","Sitework","2026-07-15","2026-08-05",true],
+    ["MS1040","Structural Steel Erection Start","S","DEMO.SHELL","Building Shell","2026-08-03","2026-08-24",true],
+    ["MS1050","Structural Steel Topped Out","F","DEMO.SHELL","Building Shell","2026-10-23","2026-11-20",false],
+    ["MS1060","Building Dry-In","F","DEMO.SHELL","Building Shell","2027-01-15","2027-02-12",false],
+    ["MS1070","Permanent Power Energized","F","DEMO.MEP","MEP Systems","2027-03-19","2027-04-23",false],
+    ["MS1080","MEP Rough-In Complete","F","DEMO.MEP","MEP Systems","2027-04-30","2027-04-30",false],
+    ["MS1090","Generator Delivery","F","DEMO.MEP","MEP Systems","2027-02-26","2027-03-12",false],
+    ["MS1100","Level 3 Commissioning Start","S","DEMO.CX","Commissioning","2027-06-07","2027-06-01",false],
+    ["MS1110","Level 4 Integrated Systems Test Complete","F","DEMO.CX","Commissioning","2027-08-13","2027-09-03",false],
+    ["MS1120","Substantial Completion","F","DEMO.CLOSE","Closeout","2027-09-10","2027-10-01",false],
+    ["MS1130","Final Completion","F","DEMO.CLOSE","Closeout","2027-11-05","2027-11-15",false],
+    ["MS1140","Closeout Documents Submitted","F","DEMO.CLOSE","Closeout","2027-12-03","2027-12-17",false]
+  ];
+  const mk=(row,d,a)=>({c:row[0],n:row[1],t:row[2],w:row[3],wn:row[4],d,a,s:a?"C":"N"});
+  const u0=base.map(r=>mk(r,r[5],r[5]<"2026-03-06"));
+  const u1=base.map(r=>mk(r,r[6],r[7]&&r[6]<="2026-10-30"));
+  const u2=base.filter(r=>r[0]!=="MS1110").map(r=>{ let d=r[6]; if(r[0]==="MS1050") d="2026-11-25"; if(r[0]==="MS1070") d="2027-04-30"; if(r[0]==="MS1120") d="2027-10-08";
+      const m=mk(r,d,r[7]&&r[6]<="2026-11-06"); if(r[0]==="MS1060") m.c="MS1065"; return m; });
+  u2.push({c:"MS1200",n:"Utility Interconnect Approval",t:"F",w:"DEMO.MEP",wn:"MEP Systems",d:"2027-03-05",a:false,s:"N"});
+  // Demo activities (non-milestone tasks) so the "Include all activities" toggle has data
+  const actBase=[
+    ["A2010","Excavate and Shore Building Pad","DEMO.SITE","Sitework","2026-04-27","2026-05-29"],
+    ["A2020","Pour Mat Foundation","DEMO.SITE","Sitework","2026-06-01","2026-07-10"],
+    ["A3010","Erect Structural Steel","DEMO.SHELL","Building Shell","2026-08-03","2026-10-23"],
+    ["A3020","Install Roofing System","DEMO.SHELL","Building Shell","2026-11-02","2027-01-08"],
+    ["A3030","Install Exterior Wall Panels","DEMO.SHELL","Building Shell","2026-11-09","2027-01-15"],
+    ["A4010","Set Switchgear and UPS","DEMO.MEP","MEP Systems","2027-01-18","2027-03-05"],
+    ["A4020","Install Chillers and CRAH Units","DEMO.MEP","MEP Systems","2027-02-01","2027-04-09"],
+    ["A4030","Pull Medium Voltage Feeders","DEMO.MEP","MEP Systems","2027-02-15","2027-03-19"],
+    ["A5010","Level 2 Factory Witness Testing","DEMO.CX","Commissioning","2027-01-11","2027-02-26"],
+    ["A5020","Level 5 Integrated Systems Test","DEMO.CX","Commissioning","2027-08-16","2027-09-03"],
+    ["A6010","Punch List Completion","DEMO.CLOSE","Closeout","2027-09-13","2027-10-29"]
+  ];
+  const shift=(d,n)=>{ const t=new Date(toUTC(d)+n*86400000); return t.toISOString().slice(0,10); };
+  const mkA=(r,n,dd)=>{ const es=shift(r[4],n), ef=shift(r[5],n); const as=es<=dd, af=ef<=dd; return {c:r[0],n:r[1],w:r[2],wn:r[3],es,ef,as,af,s:af?"C":as?"A":"N"}; };
+  const a0=actBase.map(r=>mkA(r,0,"2026-03-06")), a1=actBase.map(r=>mkA(r,r[0]<"A3020"?0:14,"2026-10-30")), a2=actBase.map(r=>mkA(r,r[0]<"A3020"?0:r[0]==="A4010"?24:17,"2026-11-06"));
+  let pid="DEMO-DC"; while(S.projects.some(x=>x.id===pid)) pid="DEMO-DC-"+rid();
+  const now=new Date().toISOString();
+  const ids=[pid+"__bl",pid+"__u1",pid+"__u2"];
+  const sel={}; ["MS1000","MS1030","MS1050","MS1060","MS1070","MS1080","MS1100","MS1110","MS1120","MS1130"].forEach(code=>{ const r=base.find(b=>b[0]===code); sel[code]={name:r[1],type:r[2],wbs:r[3],since:"2026-11-02",aliases:[]}; });
+  const p={id:pid,name:"DEMO Data Center (sample data)",code:"DEMO-DC",selections:sel,acks:{},baselineUploadId:ids[0],createdAt:now,createdBy:S.user?S.user.username:"",updatedBy:S.user?S.user.username:"",updatedAt:now,uploadCount:3,latestDataDate:"2026-11-06"};
+  try{
+    await S.store.saveProject(p);
+    const ch=[await S.store.saveActs(ids[0],a0,0,pid),await S.store.saveActs(ids[1],a1,0,pid),await S.store.saveActs(ids[2],a2,0,pid)];
+    await S.store.saveUpload({id:ids[0],projectId:pid,fileName:"DEMO_Baseline.xer",dataDate:"2026-03-06",label:"Approved Baseline (demo)",source:"Demo",uploadedAt:now,uploadedBy:S.user?S.user.username:"",activityCount:u0.length+a0.length,milestones:u0,otherSel:[],actCount:a0.length,actChunks:ch[0]});
+    await S.store.saveUpload({id:ids[1],projectId:pid,fileName:"DEMO_Update_10.xer",dataDate:"2026-10-30",label:"Update 10 (demo)",source:"Demo",uploadedAt:now,uploadedBy:S.user?S.user.username:"",activityCount:u1.length+a1.length,milestones:u1,otherSel:[],actCount:a1.length,actChunks:ch[1]});
+    await S.store.saveUpload({id:ids[2],projectId:pid,fileName:"DEMO_Update_11.xer",dataDate:"2026-11-06",label:"Update 11 (demo)",source:"Demo",uploadedAt:now,uploadedBy:S.user?S.user.username:"",activityCount:u2.length+a2.length,milestones:u2,otherSel:[],actCount:a2.length,actChunks:ch[2]});
+  }catch(e){ toast("Could not create the demo: "+(e.message||e)); return; }
+  S.pid=pid; S.draft=null; S.savedFlash=false; S.f={q:"",type:"",wbs:"",show:""}; S.uploadsFor=null; subUploads(); S.view="project"; S.tab="configure"; location.hash="configure"; render();
+  toast("Demo loaded. Update 11 renumbered one milestone and dropped another, so two items need review.",6500);
+}
+
+/* ================= Wiring & boot ================= */
+function subUploads(){
+  if(!S.pid||!S.store) return;
+  const pid=S.pid;
+  S.store.subUploads(pid, ups=>{ if(S.pid!==pid) return; S.uploads=ups; S.uploadsFor=pid; render(); }, e=>toast("Lost connection to uploads: "+(e.message||e.code)));
+}
+$("#fileIn").onchange=e=>{ const fs=[...e.target.files]; e.target.value=""; if(fs.length) handleFiles(fs); };
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.files.length&&S.loaded&&S.user) handleFiles(e.dataTransfer.files); });
+function readHash(){
+  const h=location.hash.replace("#","");
+  if(["configure","dashboard","uploads","team"].includes(h)){ S.tab=h; if(S.pid) S.view="project"; }
+  else if(h==="admin") S.view="admin";
+  else S.view="home";
+}
+window.addEventListener("hashchange",()=>{ readHash(); render(); });
+readHash();
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ const i=$("#sideSearch"); if(i){ e.preventDefault(); i.focus(); } } });
+
+function startWith(store){
+  if(S.store) return; S.store=store;
+  restoreSession().finally(()=>{ S.authChecked=true; render(); });
+  let timer=setTimeout(()=>{ if(!S.loaded){ S.loaded=true; render(); toast("The project store is slow to respond. Data may be out of date."); } },10000);
+  store.subProjects((list,meta)=>{
+    S.projects=list.sort((a,b)=>a.name.localeCompare(b.name));
+    if(!meta||!meta.fromCache){ clearTimeout(timer); }
+    S.loaded=true;
+    if(S.pid&&!S.projects.some(p=>p.id===S.pid)){ S.pid=null; S.uploadsFor=null; S.draft=null; S.view="home"; }
+    if(!S.pid&&S.view==="project"&&S.projects.length){ S.pid=S.projects[0].id; }
+    if(S.pid&&S.uploadsFor===null) subUploads();
+    render();
+  }, e=>{ clearTimeout(timer); S.loaded=true; toast("Could not reach the project store: "+(e.message||e.code)); render(); });
+}
+(async function boot(){
+  render();
+  if(/^https?:$/.test(location.protocol)){
+    try{ const h=await fetch("/api/health",{credentials:"same-origin"}); const j=h.ok?await h.json():null; if(j&&j.app==="stelic-milestone-center"){ startWith(new ApiStore()); return; } }catch(e){}
+  }
+  for(let i=0;i<20&&!(window.claude&&typeof window.claude.use==="function");i++) await new Promise(r=>setTimeout(r,100));
+  if(!window.claude||typeof window.claude.use!=="function"){ startWith(new LocalStore()); return; }
+  try{
+    const db=await window.claude.use("db");
+    if(!db){ startWith(new LocalStore()); return; }
+    startWith(new DbStore(db));
+    try{ const user=await window.claude.use("user"); if(user&&user.can){ const w=await user.can("data.write"); if(w===false){ S.readOnly=true; render(); } } }catch(e){}
+  }catch(e){ startWith(new LocalStore()); }
+})();
+</script>
+</body>
+</html>
