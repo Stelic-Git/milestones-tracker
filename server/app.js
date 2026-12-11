@@ -107,18 +107,49 @@ async function hubUser(req) {
   }
   return { ...u, hub };
 }
-async function createHubUser(hub, isAdmin) {
+async function createHubUser(hub, isAdmin, addedBy = null) {
   const base = (hub.email.split('@')[0].replace(/[^a-z0-9._-]/g, '') || 'user').slice(0, 28);
   const { salt, hash } = noPassword(); // sign-in is through the Hub
   for (let n = 1; n <= 50; n++) {
     const username = n === 1 ? base : base + n; // username from the email, made unique with a number
     const r = await q(`INSERT INTO users(username,username_key,email,email_key,name,pass_salt,pass_hash,status,is_admin,approved_at)
       VALUES($1,$1,$2,$2,$3,$4,$5,'active',$6,now()) ON CONFLICT DO NOTHING RETURNING *`, [username, hub.email, hub.name, salt, hash, isAdmin]);
-    if (r.rows[0]) { await audit(r.rows[0], null, 'account_created_from_hub', { email: hub.email, role: hub.role }); return r.rows[0]; }
+    if (r.rows[0]) {
+      if (addedBy) await audit(addedBy.user, addedBy.projectId, 'account_added_by_email', { email: hub.email });
+      else await audit(r.rows[0], null, 'account_created_from_hub', { email: hub.email, role: hub.role });
+      return r.rows[0];
+    }
     const same = (await q(`SELECT * FROM users WHERE email_key=$1`, [hub.email])).rows[0];
     if (same) return same; // a parallel request created it first
   }
   fail(500, 'Could not create an account for ' + hub.email);
+}
+/* Behind the Hub, an owner or administrator can add a colleague to a project by email before that colleague has ever
+   opened Milestone Center. The account is made now, the same way a first visit makes it (createHubUser: active, no usable
+   password, not an administrator); their first visit through the Hub finds it by email and sets their real name and
+   administrator rights from the Hub. Only in hub mode: in old mode accounts come from Register and approval.
+   A request made on the old site (pending or rejected) is not activated here, and a disabled account stays disabled. */
+const EMAIL_RE = /^[^@\s:]+@[^@\s]+\.[^@\s]+$/;
+const nameFromEmail = e => e.split('@')[0].split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ').slice(0, 80) || e;
+async function addMemberByEmail(req, res, me, id) {
+  if (!me.hub) fail(404, 'Adding people by email works only behind the Stelic Hub.');
+  const role = await roleOf(me, id); if (!role) fail(404, 'Project not found, or you are not a member of it.');
+  if (!MANAGE.has(role)) fail(403, 'Only project owners can change the team.');
+  const b = await readBody(req);
+  const email = String(b.email || '').trim().toLowerCase();
+  const nr = b.role;
+  if (!EMAIL_RE.test(email) || email.length > 254) fail(400, 'Enter a valid work email.');
+  if (!['owner', 'editor', 'viewer'].includes(nr)) fail(400, 'Role must be owner, editor or viewer.');
+  let u = (await q(`SELECT * FROM users WHERE email_key=$1`, [email])).rows[0];
+  if (u && u.status === 'disabled') fail(400, 'That person is disabled in Milestone Center. An administrator can Enable them on the Admin page.');
+  if (u && u.status !== 'active') fail(400, 'That person asked for access on the old site. They get in by opening Milestone Center from the Stelic Hub; add them after that.');
+  const created = !u;
+  if (!u) u = await createHubUser({ email, name: nameFromEmail(email), role: 'staff' }, false, { user: me, projectId: id });
+  const cur = (await q(`SELECT role FROM project_members WHERE project_id=$1 AND user_id=$2`, [id, u.id])).rows[0];
+  if (cur) fail(409, 'That person is already on this project. Change their role in the list.');
+  await q(`INSERT INTO project_members(project_id,user_id,role,added_by) VALUES($1,$2,$3,$4) ON CONFLICT (project_id,user_id) DO NOTHING`, [id, u.id, nr, me.id]);
+  await audit(me, id, 'member_added', { user: u.username, role: nr });
+  return send(res, 200, { ok: true, id: u.id, created });
 }
 async function audit(user, projectId, action, detail) {
   await q(`INSERT INTO audit_log(user_id,username,project_id,action,detail) VALUES($1,$2,$3,$4,$5)`,
@@ -380,6 +411,7 @@ async function route(req, res, url) {
       const r = await q(`SELECT u.id, u.username, u.name, u.email, pm.role, pm.added_at, a.username AS added_by FROM project_members pm JOIN users u ON u.id=pm.user_id LEFT JOIN users a ON a.id=pm.added_by WHERE pm.project_id=$1 ORDER BY CASE pm.role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END, u.name`, [id]);
       return send(res, 200, r.rows);
     }
+    if (m === 'POST' && !uid) return addMemberByEmail(req, res, me, id);
     if (!isUuid(uid)) fail(400, 'Invalid user');
     const role = await roleOf(me, id); if (!role) fail(404, 'Project not found, or you are not a member of it.');
     const self = uid === me.id;

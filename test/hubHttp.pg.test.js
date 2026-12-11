@@ -183,3 +183,41 @@ test('Enable behind the Hub gives an account that was not active a new password;
   assert.notEqual(now.pass_hash, before_.pass_hash);
   assert.equal(await oldSiteLogin(), 401, 'the password chosen on the old site no longer signs in there');
 });
+
+test('an owner adds a colleague by email before their first visit; the first visit finds that account', { skip }, async () => {
+  setHub(true);
+  const NEW = hub('new.colleague@stelic.com', 'staff', 'ST-9', 'New Colleague'); // not on Zoho project ST-2
+  const add = (who, body, project = 'p-beta') => call('POST', `/api/projects/${project}/members`, who, body);
+  assert.equal((await add(STAFF_B, { email: 'x@stelic.com', role: 'viewer' })).status, 403, 'an editor cannot add people');
+  assert.equal((await add(CLIENT, { email: 'x@stelic.com', role: 'viewer' })).status, 403, 'a client link cannot');
+  assert.equal((await add(ADMIN, { email: 'not-an-email', role: 'viewer' })).status, 400);
+  assert.equal((await add(ADMIN, { email: 'client:7@x.com', role: 'viewer' })).status, 400, 'never a client identity');
+  assert.equal((await add(ADMIN, { email: 'a@stelic.com', role: 'admin' })).status, 400, 'role must be a project role');
+
+  const r = await add(STAFF_A, { email: ' New.Colleague@Stelic.com ', role: 'editor' }); // STAFF_A owns p-beta (earlier test)
+  assert.equal(r.status, 200); assert.equal(r.json.created, true);
+  const made = await userRow('new.colleague@stelic.com');
+  assert.equal(made.status, 'active'); assert.equal(made.is_admin, false); assert.equal(made.name, 'New Colleague');
+  assert.equal((await add(ADMIN, { email: 'new.colleague@stelic.com', role: 'viewer' })).status, 409, 'already on the project');
+
+  // First visit: same account, the Hub's name, and the project shows although the Zoho key is not theirs.
+  const list = await call('GET', '/api/projects', NEW);
+  assert.equal(list.status, 200);
+  assert.equal((await userRow('new.colleague@stelic.com')).id, made.id);
+  assert.equal(list.json.find(p => p.id === 'p-beta')?.myRole, 'editor');
+  const acts = (await call('GET', '/api/projects/p-beta/activity', ADMIN)).json.map(a => a.action);
+  assert.ok(acts.includes('account_added_by_email') && acts.includes('member_added'));
+
+  // An existing account is reused; a disabled one is refused.
+  const aId = await idOf(STAFF_A);
+  assert.equal((await add(ADMIN, { email: 'staff-a@stelic.com', role: 'viewer' }, 'p-alpha')).json.created, false);
+  assert.equal((await call('POST', `/api/admin/users/${aId}`, ADMIN, { action: 'disable' })).status, 200);
+  assert.equal((await add(ADMIN, { email: 'staff-a@stelic.com', role: 'viewer' }, 'p-gamma')).status, 400);
+  assert.equal((await call('POST', `/api/admin/users/${aId}`, ADMIN, { action: 'enable' })).status, 200);
+
+  setHub(false);
+  try { // the old session may be gone after the Enable test, so check the outcome: never 200, no account made
+    assert.notEqual((await call('POST', '/api/projects/p-beta/members', { cookie: oldCookie }, { email: 'y@stelic.com', role: 'viewer' })).status, 200, 'old mode has no add-by-email');
+    assert.equal(await userRow('y@stelic.com'), undefined);
+  } finally { setHub(true); }
+});

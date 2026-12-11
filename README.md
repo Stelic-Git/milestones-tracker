@@ -125,7 +125,8 @@ What changes with `HUB_GATE=1`:
   * `all` (PMO, partners, VP operations): read every project.
   * `staff`: read the projects whose Zoho code is in `X-Hub-Projects`.
   * `client`: read-only, only the one project in `X-Hub-Projects`, and only its milestone data: no team roles, no Team & Activity tab (the API refuses the team list, the activity log and the people search with 403).
-  * An Owner, Editor or Viewer added on the project's **Team & Activity** tab keeps that role whatever the Hub role, even without a Zoho code. Uploading and changing selections stay with owners and editors.
+  * An Owner, Editor or Viewer added on the project's **Team & Activity** tab keeps that role whatever the Hub role, even without a Zoho code.
+  * **Adding someone before their first visit.** On **Team & Activity**, an owner or administrator types the person's full work email and picks **Add <email>**. The account is made then (active, no password, not an administrator), and their first visit through the Hub finds it by email and takes their name and administrator rights from the Hub. A disabled account, or a request made on the old site, is refused. `POST /api/projects/:id/members` with `{ email, role }`; hub mode only. Uploading and changing selections stay with owners and editors.
 * **Creating projects** is for `admin` and `all` roles; the creator becomes the Owner, as before.
 * **Admin page**: people come from the Stelic Hub, so Approve, Reset password and Make / Remove admin are gone. Disable / Enable still block someone in Milestone Center only. A pending or rejected request made on the old site shows as `Asked on the old site` and has no Enable button: that person gets in by opening Milestone Center from the Hub.
 * **When the database is not ready**, `/api/health` answers 503 with `{ "ok": false, "reason": "..." }` and the page shows the reason in place of the app. There are two reasons:
